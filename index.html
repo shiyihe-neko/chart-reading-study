@@ -1,0 +1,1262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visual Chart Reading Study (Pilot)</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #cbd5e1;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 20px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 820px; margin: 0 auto; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+  }
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .progress-wrap {
+    width: 100%;
+    height: 8px;
+    background: #e2e8f0;
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: var(--primary);
+    transition: width 0.2s ease;
+  }
+  h1 { font-size: 21px; margin: 0 0 10px 0; }
+  h2 { font-size: 18px; margin: 0 0 10px 0; }
+  p { margin: 0 0 12px 0; font-size: 14px; color: var(--muted); }
+  .prompt-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    font-size: 15px;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    background: #dbeafe;
+    color: #1e40af;
+    flex-shrink: 0;
+  }
+  .badge.ok { background: #dcfce7; color: #166534; }
+  .badge.warn { background: #fef3c7; color: #92400e; }
+  .swatch {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    flex-shrink: 0;
+    vertical-align: middle;
+  }
+  .canvas-wrap {
+    display: flex;
+    justify-content: center;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 8px;
+    margin-bottom: 14px;
+  }
+  canvas {
+    display: block;
+    background: #ffffff;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn.secondary {
+    background: #f8fafc;
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn.secondary:hover:not(:disabled) { background: #e2e8f0; }
+  .row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  input[type="text"], select {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .plate-grid {
+    display: flex;
+    gap: 14px;
+    margin: 14px 0 18px 0;
+    flex-wrap: wrap;
+  }
+  .plate-option {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    border: 3px solid transparent;
+    cursor: pointer;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+  .plate-option.selected { border-color: #0f172a; transform: scale(1.05); }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+  }
+  .stat-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val { font-size: 22px; color: var(--primary); margin-bottom: 4px; }
+  .stat-lbl { font-size: 12px; color: var(--muted); }
+  .slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 14px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    margin-bottom: 14px;
+  }
+  .slider-wrap input[type="range"] { flex: 1; }
+  .upload-box {
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="card">
+    <div class="topbar">
+      <span id="phaseLabel">Visual Chart Reading Study</span>
+      <div class="row" style="margin:0;">
+        <span id="progressText">Ready</span>
+      </div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+    <!-- SCREEN 1: SETUP -->
+    <div id="screenWelcome">
+      <h1>Visual Chart Reading Study (Pilot)</h1>
+      <p>Welcome! In this short study (~10 mins), you will look at simple dot and curve charts and mark the center of one target color at a time. No math background needed — just follow your visual impression!</p>
+
+      <div class="row" style="margin-top:16px;">
+        <label for="pidInput" style="font-size:13px;">Participant ID:</label>
+        <input type="text" id="pidInput" style="width:160px;">
+        <label for="orderSelect" style="font-size:13px;">Block Order:</label>
+        <select id="orderSelect">
+          <option value="scatter_first">Scatterplot -> Density Curves</option>
+          <option value="pdf_first">Density Curves -> Scatterplot</option>
+        </select>
+      </div>
+
+      <div class="row" style="margin-top:8px;">
+        <label style="font-size:13px;">
+          <input type="checkbox" id="cvdSelfCheck">
+          <span>I confirm I have normal (or corrected-to-normal) vision and no known color vision deficiency.</span>
+        </label>
+      </div>
+
+      <div class="controls" style="margin-top:20px;">
+        <button class="btn" onclick="startExperiment('pilot_full')" id="startFullBtn">Start Study (64 trials + 2 quick checks)</button>
+        <button class="btn secondary hidden" id="quickDemoBtn" onclick="startExperiment('quick_demo')">Quick Demo (10 trials)</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 2: COLOR DISCRIMINATION SCREEN -->
+    <div id="screenCvd" class="hidden">
+      <h2 id="cvdTitle">Color Discrimination Check</h2>
+      <p id="cvdDesc">Click the swatch below that exactly matches this target color:</p>
+      <div class="prompt-box">
+        <span class="swatch" id="cvdTargetSwatch" style="width:36px;height:36px;"></span>
+        <span id="cvdPromptText">Select the exact matching color below.</span>
+      </div>
+      <div class="plate-grid" id="cvdOptions"></div>
+      <div class="controls">
+        <span style="font-size:12px;color:var(--muted);" id="cvdCounter">Check 1 of 2</span>
+        <button class="btn" id="cvdNextBtn" disabled onclick="submitCvd()">Next</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 3: MAIN CANVAS TRIAL -->
+    <div id="screenTrial" class="hidden">
+      <div class="prompt-box">
+        <span class="badge hidden" id="practiceBadge">Practice</span>
+        <span class="swatch" id="trialSwatch"></span>
+        <span id="trialPrompt">Prompt here</span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="stimCanvas" width="640" height="440"></canvas>
+      </div>
+
+      <div id="countSliderBox" class="slider-wrap hidden">
+        <span style="font-size:13px;">Estimated dot count:</span>
+        <input type="range" id="countSlider" min="0" max="30" value="0" oninput="onCountSliderChange()">
+        <span id="countReadout" style="min-width:32px;text-align:right;font-size:15px;">0</span>
+      </div>
+
+      <div class="controls">
+        <span style="font-size:13px;color:var(--muted);" id="readoutText">Click anywhere or drag inside the chart to move the dashed line.</span>
+        <button class="btn" id="submitTrialBtn" disabled onclick="handleTrialAction()">Confirm Estimate</button>
+      </div>
+    </div>
+
+    <!-- SCREEN 4: SUMMARY & EXPORT -->
+    <div id="screenEnd" class="hidden">
+      <h1>Pilot Completed — Thank You!</h1>
+      <p>Your results are summarized below. Automatic upload status is shown, and you can also download CSV/JSON backups.</p>
+
+      <div class="upload-box" id="uploadStatusBox">Uploading results...</div>
+      <div class="stat-grid" id="summaryGrid"></div>
+
+      <div class="controls" style="margin-top:18px;">
+        <button class="btn" onclick="downloadCSV()">Download CSV (Send to Researcher)</button>
+        <button class="btn secondary" onclick="downloadJSON()">Download Raw JSON (Optional)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Optional remote collection endpoint (e.g., Google Apps Script / Cloudflare Worker / Formspree).
+// When empty and served via local pilot_server.py, automatically submits to "/api/submit".
+const DEFAULT_SUBMIT_ENDPOINT = "";
+
+// =========================================================================
+// 1. Verified Controlled Palettes (from data/ablation_palettes.json)
+// =========================================================================
+const PALETTES = {
+  fair: {
+    id: "fair",
+    fairness: 0.995,
+    colors: ["#2B76B7", "#4E7E3F", "#7368B1", "#846E55", "#976373"],
+    names: ["Blue", "Green", "Purple", "Brown", "Rose"],
+    namesZh: ["蓝色", "绿色", "紫色", "棕色", "玫瑰红"],
+    distractorIndex: 4
+  },
+  unfair: {
+    id: "unfair",
+    fairness: 0.382,
+    colors: ["#62738D", "#6E755A", "#836A80", "#4D7A78", "#D33A07"],
+    names: ["Slate Blue", "Sage Olive", "Dusty Mauve", "Muted Teal", "Vivid Red-Orange"],
+    namesZh: ["灰蓝色", "灰橄榄绿", "灰紫色", "灰青色", "亮红橙色"],
+    distractorIndex: 4 // #D33A07, L*=48.1, C*=82.0, salience = 75.33
+  }
+};
+
+// =========================================================================
+// 2. Bilingual Text Dictionary
+// =========================================================================
+let lang = "en";
+const I18N = {
+  en: {
+    title: "Visual Chart Reading Study (Pilot)",
+    subtitle: "Welcome! In this short study (~10 mins), you will look at simple dot and curve charts and mark the center of one target color at a time. No math background needed — just follow your visual impression!",
+    consentText: "I confirm I have normal (or corrected-to-normal) vision and no known color vision deficiency.",
+    startFull: "Start Full Pilot (64 trials + 2 checks)",
+    startDemo: "Quick Demo (10 trials)",
+    estCount: "Estimated dot count:",
+    confirm: "Confirm Estimate",
+    continueNext: "Continue to Next Trial",
+    doneTitle: "Pilot Completed — Thank You!",
+    doneDesc: "Your results are summarized below. Automatic upload status is shown, and you can also download CSV/JSON backups.",
+    scatterPrompt: (name) => `Click or drag the horizontal line to mark the average height of ONLY the [${name}] dots.`,
+    pdfPrompt: (name) => `Click or drag the vertical line to split the [${name}] curve into two EQUAL halves (equal area on the left and right of that line).`,
+    countPrompt: (name) => `Roughly how many [${name}] dots do you see? Move the slider below to estimate.`,
+    calibPrompt: (name) => `Warm-up check: click or drag the horizontal line to the middle height of the [${name}] dots.`,
+    practicePrefix: "Practice (not scored): ",
+    practiceBadge: "Practice",
+    hintLine: "Click anywhere or drag inside the chart to move the dashed line (arrow keys also fine-tune).",
+    hintSlider: "Move the slider to enter your count."
+  },
+  zh: {
+    title: "图表视觉直觉小测验（预实验）",
+    subtitle: "欢迎参加（全程约 10 分钟）！你会看到一些简单的圆点图和曲线图，每次只需找出指定颜色那一组的平均中心位置即可。不需要任何数学知识，按你的直观眼力判断就好！",
+    consentText: "我确认自己视力正常（或矫正后正常），且没有色盲或色弱。",
+    startFull: "开始完整测验（64 题 + 2 色觉检查）",
+    startDemo: "快速体验模式（10 题）",
+    estCount: "你估计的数量：",
+    confirm: "确认提交",
+    continueNext: "继续下一题",
+    doneTitle: "测验完成 — 非常感谢！",
+    doneDesc: "结果汇总如下。页面会自动保存上传；你也可以点击下方按钮下载备份。",
+    scatterPrompt: (name) => `请点击或拖动图里的横线，标出【${name}】这一组圆点的平均高度（只看这一种颜色）。`,
+    pdfPrompt: (name) => `请点击或拖动图里的竖线，把【${name}】这条曲线下面的区域左右分成面积相等的两半。`,
+    countPrompt: (name) => `请数一数图里大约有多少个【${name}】圆点，拖动下方滑块给出你的估计。`,
+    calibPrompt: (name) => `热身检查：请把横线拖到【${name}】圆点群的中间高度。`,
+    practicePrefix: "练习试次（不计分）：",
+    practiceBadge: "练习",
+    hintLine: "在图里任意位置点一下或按住拖动就能移动虚线（也可用键盘方向键微调）。",
+    hintSlider: "拖动滑块选择你估计的圆点个数。"
+  }
+};
+
+// =========================================================================
+// 3. Per-Participant Deterministic PRNG & Math Utilities
+// =========================================================================
+function hashStringSeed(str) {
+  let h = 2166136261 >>> 0;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+function mulberry32(a) {
+  return function() {
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function randn(rng) {
+  let u = 0, v = 0;
+  while (u === 0) u = rng();
+  while (v === 0) v = rng();
+  return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+}
+
+function shuffle(arr, rng) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function clamp(v, lo, hi) {
+  return Math.max(lo, Math.min(hi, v));
+}
+
+function normalPdf(x, mean, sd) {
+  const z = (x - mean) / sd;
+  return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+}
+
+/**
+ * 2-component Gaussian mixture PDF with distinct mode vs. mean.
+ * w1=0.72 at m1 = nominalMean - skewDir * 4.2 (sd1)
+ * w2=0.28 at m2 = nominalMean + skewDir * 10.8 (sd2)
+ * Analytical mean = nominalMean; mode sits ~4.2 units away from mean.
+ */
+function evalSkewedMixturePdf(x, curve) {
+  const m1 = curve.mean - curve.skewDir * 4.2;
+  const m2 = curve.mean + curve.skewDir * 10.8;
+  return 0.72 * normalPdf(x, m1, curve.sd1) + 0.28 * normalPdf(x, m2, curve.sd2);
+}
+
+function integrateCurveMeanAndPeak(curve) {
+  const step = 0.25;
+  const xs = [];
+  const ds = [];
+  let area = 0;
+  let weightedX = 0;
+  let maxDens = 0;
+  let modeX = curve.mean;
+
+  for (let x = 0; x <= 100; x += step) {
+    const d = evalSkewedMixturePdf(x, curve);
+    xs.push(x);
+    ds.push(d);
+    area += d * step;
+    weightedX += x * d * step;
+    if (d > maxDens) {
+      maxDens = d;
+      modeX = x;
+    }
+  }
+
+  // Exact BisectArea (50% cumulative area / median) with linear interpolation
+  let medianX = curve.mean;
+  if (area > 0) {
+    let cum = 0;
+    const halfArea = area * 0.5;
+    for (let i = 0; i < xs.length; i++) {
+      const slice = ds[i] * step;
+      if (cum + slice >= halfArea) {
+        const frac = slice > 0 ? (halfArea - cum) / slice : 0;
+        medianX = xs[i] + frac * step;
+        break;
+      }
+      cum += slice;
+    }
+  }
+
+  return {
+    trueMean: area > 0 ? weightedX / area : curve.mean,
+    medianX,
+    modeX,
+    maxDens
+  };
+}
+
+// =========================================================================
+// 4. Trial Sequence Builder (Fixed Training + Per-Participant Random Test)
+// =========================================================================
+function buildTrialSequence(mode, blockOrder, participantSeed = 20261218) {
+  const rng = mulberry32(participantSeed);
+
+  const calibTrials = [
+    { block: "calibration", chartType: "scatter_single", paletteId: "fair", targetIdx: 0, dir: 0, sep: 0, skewDir: 0, targetMean: 28, distMean: null, isCalib: true, isTraining: false, fixedSeed: 9001 },
+    { block: "calibration", chartType: "scatter_single", paletteId: "fair", targetIdx: 0, dir: 0, sep: 0, skewDir: 0, targetMean: 74, distMean: null, isCalib: true, isTraining: false, fixedSeed: 9002 }
+  ];
+
+  // Fixed training trials (identical stimuli across participants, not scored)
+  const trainingScatter = [
+    { block: "training_scatter", chartType: "scatter_multi", paletteId: "fair", targetIdx: 0, dir: 1, sep: 26, skewDir: 0, targetMean: 34, distMean: 60, isCalib: false, isTraining: true, fixedSeed: 9101 },
+    { block: "training_scatter", chartType: "scatter_multi", paletteId: "fair", targetIdx: 2, dir: -1, sep: 26, skewDir: 0, targetMean: 66, distMean: 40, isCalib: false, isTraining: true, fixedSeed: 9102 }
+  ];
+
+  const trainingPdf = [
+    { block: "training_pdf", chartType: "pdf_multi", paletteId: "fair", targetIdx: 0, dir: 1, sep: 26, skewDir: 1, targetMean: 36, distMean: 62, isCalib: false, isTraining: true, fixedSeed: 9201 },
+    { block: "training_pdf", chartType: "pdf_multi", paletteId: "fair", targetIdx: 1, dir: -1, sep: 26, skewDir: -1, targetMean: 64, distMean: 38, isCalib: false, isTraining: true, fixedSeed: 9202 }
+  ];
+
+  // Part 0: Isolated Baseline (5 single-class scatter + 5 isolated count filtering)
+  const baselineSingle = [
+    { block: "baseline_single", chartType: "scatter_single", paletteId: "fair", targetIdx: 0, dir: 0, sep: 0, skewDir: 0, targetMean: 34 + rng() * 32, isTraining: false },
+    { block: "baseline_single", chartType: "scatter_single", paletteId: "fair", targetIdx: 1, dir: 0, sep: 0, skewDir: 0, targetMean: 34 + rng() * 32, isTraining: false },
+    { block: "baseline_single", chartType: "scatter_single", paletteId: "unfair", targetIdx: 0, dir: 0, sep: 0, skewDir: 0, targetMean: 34 + rng() * 32, isTraining: false },
+    { block: "baseline_single", chartType: "scatter_single", paletteId: "unfair", targetIdx: 1, dir: 0, sep: 0, skewDir: 0, targetMean: 34 + rng() * 32, isTraining: false },
+    { block: "baseline_single", chartType: "scatter_single", paletteId: "unfair", targetIdx: 2, dir: 0, sep: 0, skewDir: 0, targetMean: 34 + rng() * 32, isTraining: false }
+  ];
+
+  const baselineCount = [
+    { block: "baseline_filter", chartType: "count_filter", paletteId: "fair", targetIdx: 0, dir: 0, sep: 0, skewDir: 0, targetCount: 9 + Math.floor(rng() * 5), isTraining: false },
+    { block: "baseline_filter", chartType: "count_filter", paletteId: "fair", targetIdx: 1, dir: 0, sep: 0, skewDir: 0, targetCount: 9 + Math.floor(rng() * 5), isTraining: false },
+    { block: "baseline_filter", chartType: "count_filter", paletteId: "unfair", targetIdx: 0, dir: 0, sep: 0, skewDir: 0, targetCount: 9 + Math.floor(rng() * 5), isTraining: false },
+    { block: "baseline_filter", chartType: "count_filter", paletteId: "unfair", targetIdx: 1, dir: 0, sep: 0, skewDir: 0, targetCount: 9 + Math.floor(rng() * 5), isTraining: false },
+    { block: "baseline_filter", chartType: "count_filter", paletteId: "unfair", targetIdx: 2, dir: 0, sep: 0, skewDir: 0, targetCount: 9 + Math.floor(rng() * 5), isTraining: false }
+  ];
+
+  // Part 1: 24 Composed Scatterplot trials (random distribution params per participant)
+  let scatterComposed = [];
+  for (const pal of ["fair", "unfair"]) {
+    for (const dir of [1, -1]) {
+      for (const sep of [18, 34]) {
+        for (const tIdx of [0, 1, 2]) {
+          const baseT = dir === 1 ? (26 + rng() * 14) : (60 + rng() * 14);
+          scatterComposed.push({
+            block: "composed_scatter",
+            chartType: "scatter_multi",
+            paletteId: pal,
+            targetIdx: tIdx,
+            dir: dir,
+            sep: sep,
+            skewDir: 0,
+            targetMean: Math.round(baseT * 10) / 10,
+            distMean: Math.round((baseT + dir * sep) * 10) / 10,
+            isTraining: false
+          });
+        }
+      }
+    }
+  }
+
+  // Part 2: 24 Composed Skewed Overlapping PDF trials (strictly counterbalanced skewDir)
+  let pdfComposed = [];
+  for (const pal of ["fair", "unfair"]) {
+    for (const dir of [1, -1]) {
+      // Balance 3 right-skew (+1) and 3 left-skew (-1) within every (palette, dir) cell
+      const skewPool = shuffle([1, 1, 1, -1, -1, -1], rng);
+      let sPtr = 0;
+      for (const sep of [18, 34]) {
+        for (const tIdx of [0, 1, 2]) {
+          const baseT = dir === 1 ? (28 + rng() * 13) : (59 + rng() * 13);
+          const skewDir = skewPool[sPtr++];
+          pdfComposed.push({
+            block: "composed_pdf",
+            chartType: "pdf_multi",
+            paletteId: pal,
+            targetIdx: tIdx,
+            dir: dir,
+            sep: sep,
+            skewDir: skewDir,
+            targetMean: Math.round(baseT * 10) / 10,
+            distMean: Math.round((baseT + dir * sep) * 10) / 10,
+            isTraining: false
+          });
+        }
+      }
+    }
+  }
+
+  if (mode === "quick_demo") {
+    return [
+      calibTrials[0],
+      baselineSingle[2],
+      baselineCount[2],
+      trainingScatter[0],
+      scatterComposed[0],
+      scatterComposed[12],
+      trainingPdf[0],
+      pdfComposed[0],
+      pdfComposed[12],
+      calibTrials[1]
+    ].map((t, idx) => ({
+      ...t,
+      trialNumber: idx + 1,
+      seed: t.fixedSeed || ((participantSeed + idx * 131) >>> 0)
+    }));
+  }
+
+  const part0 = shuffle([...baselineSingle, ...baselineCount], rng);
+  const part1 = [...trainingScatter, ...shuffle(scatterComposed, rng)];
+  const part2 = [...trainingPdf, ...shuffle(pdfComposed, rng)];
+
+  const combined = blockOrder === "pdf_first"
+    ? [calibTrials[0], ...part0, ...part2, calibTrials[1], ...part1]
+    : [calibTrials[0], ...part0, ...part1, calibTrials[1], ...part2];
+
+  return combined.map((t, idx) => ({
+    ...t,
+    trialNumber: idx + 1,
+    seed: t.fixedSeed || ((participantSeed + idx * 131) >>> 0)
+  }));
+}
+
+function generateStimulusData(trial) {
+  const rng = mulberry32(trial.seed);
+  const pal = PALETTES[trial.paletteId];
+
+  if (trial.chartType === "scatter_single") {
+    const nDots = trial.isCalib ? 22 : 25;
+    const sdY = trial.isCalib ? 3.5 : 7.0;
+    const points = [];
+    for (let i = 0; i < nDots; i++) {
+      const x = clamp(20 + rng() * 60, 8, 92);
+      const y = clamp(trial.targetMean + randn(rng) * sdY, 6, 94);
+      points.push({ x, y, catIdx: trial.targetIdx, color: pal.colors[trial.targetIdx] });
+    }
+    const actualMean = points.reduce((s, p) => s + p.y, 0) / points.length;
+    return { points, actualTargetMean: actualMean, actualDistMean: null, actualModeX: null, actualCount: nDots };
+  }
+
+  if (trial.chartType === "count_filter") {
+    const points = [];
+    for (let c = 0; c < 5; c++) {
+      const n = (c === trial.targetIdx) ? trial.targetCount : (6 + Math.floor(rng() * 5));
+      for (let i = 0; i < n; i++) {
+        points.push({
+          x: clamp(10 + rng() * 80, 6, 94),
+          y: clamp(10 + rng() * 80, 6, 94),
+          catIdx: c,
+          color: pal.colors[c]
+        });
+      }
+    }
+    return { points: shuffle(points, rng), actualTargetMean: null, actualDistMean: null, actualModeX: null, actualCount: trial.targetCount };
+  }
+
+  if (trial.chartType === "scatter_multi") {
+    const points = [];
+    const targetDots = [];
+    const distDots = [];
+    const nTarget = 25;
+    const nDist = 25;
+    const nBg = 16;
+
+    for (let i = 0; i < nTarget; i++) {
+      const p = {
+        x: clamp(16 + rng() * 68, 8, 92),
+        y: clamp(trial.targetMean + randn(rng) * 6.5, 6, 94),
+        catIdx: trial.targetIdx,
+        color: pal.colors[trial.targetIdx]
+      };
+      targetDots.push(p);
+      points.push(p);
+    }
+
+    const dIdx = pal.distractorIndex;
+    for (let i = 0; i < nDist; i++) {
+      const p = {
+        x: clamp(16 + rng() * 68, 8, 92),
+        y: clamp(trial.distMean + randn(rng) * 6.5, 6, 94),
+        catIdx: dIdx,
+        color: pal.colors[dIdx]
+      };
+      distDots.push(p);
+      points.push(p);
+    }
+
+    for (let c = 0; c < 5; c++) {
+      if (c === trial.targetIdx || c === dIdx) continue;
+      const bgCenter = 25 + rng() * 50;
+      for (let i = 0; i < nBg; i++) {
+        points.push({
+          x: clamp(12 + rng() * 76, 8, 92),
+          y: clamp(bgCenter + randn(rng) * 14, 6, 94),
+          catIdx: c,
+          color: pal.colors[c]
+        });
+      }
+    }
+
+    return {
+      points: shuffle(points, rng),
+      actualTargetMean: targetDots.reduce((s, p) => s + p.y, 0) / targetDots.length,
+      actualDistMean: distDots.reduce((s, p) => s + p.y, 0) / distDots.length,
+      actualModeX: null,
+      actualCount: nTarget
+    };
+  }
+
+  if (trial.chartType === "pdf_multi") {
+    const curves = [];
+    const dIdx = pal.distractorIndex;
+    const baseSd1 = trial.sep === 18 ? 5.6 : 4.8;
+    const baseSd2 = trial.sep === 18 ? 9.5 : 8.6;
+
+    const targetCurve = {
+      catIdx: trial.targetIdx,
+      color: pal.colors[trial.targetIdx],
+      mean: trial.targetMean,
+      sd1: baseSd1,
+      sd2: baseSd2,
+      skewDir: trial.skewDir || 1
+    };
+    const distCurve = {
+      catIdx: dIdx,
+      color: pal.colors[dIdx],
+      mean: trial.distMean,
+      sd1: baseSd1,
+      sd2: baseSd2,
+      skewDir: rng() < 0.5 ? 1 : -1
+    };
+    curves.push(targetCurve, distCurve);
+
+    for (let c = 0; c < 5; c++) {
+      if (c === trial.targetIdx || c === dIdx) continue;
+      curves.push({
+        catIdx: c,
+        color: pal.colors[c],
+        mean: 26 + rng() * 48,
+        sd1: 5.0 + rng() * 2.0,
+        sd2: 8.5 + rng() * 2.5,
+        skewDir: rng() < 0.5 ? 1 : -1
+      });
+    }
+
+    const targetStats = integrateCurveMeanAndPeak(targetCurve);
+    const distStats = integrateCurveMeanAndPeak(distCurve);
+    let globalMaxDens = 0;
+    for (const c of curves) {
+      const s = integrateCurveMeanAndPeak(c);
+      if (s.maxDens > globalMaxDens) globalMaxDens = s.maxDens;
+    }
+
+    return {
+      curves: shuffle(curves, rng),
+      globalMaxDens,
+      actualTargetMean: targetStats.medianX, // BisectArea (equal-area median)
+      actualArithMean: targetStats.trueMean,
+      actualModeX: targetStats.modeX,
+      actualDistMean: distStats.medianX,
+      actualCount: null
+    };
+  }
+}
+
+function computeSignedPullError(userEst, actualTargetMean, dir) {
+  const rawError = userEst - actualTargetMean;
+  const signedPull = dir === 0 ? null : rawError * dir;
+  return { rawError, signedPull };
+}
+
+// =========================================================================
+// 5. UI State, Canvas Rendering, Practice Feedback & Auto-Submit
+// =========================================================================
+const PAD = { left: 56, right: 24, top: 24, bottom: 44 };
+const canvas = typeof document !== "undefined" ? document.getElementById("stimCanvas") : null;
+const ctx = canvas ? canvas.getContext("2d") : null;
+
+let state = {
+  pid: "",
+  participantSeed: 0,
+  mode: "pilot_full",
+  blockOrder: "scatter_first",
+  cvdStep: 0,
+  cvdPlates: [
+    { target: "#62738D", options: ["#62738D", "#6E755A", "#836A80", "#4D7A78"], selected: null, pass: false },
+    { target: "#6E755A", options: ["#62738D", "#6E755A", "#4D7A78", "#4E7E3F"], selected: null, pass: false }
+  ],
+  trials: [],
+  currentIdx: 0,
+  currentStim: null,
+  guidelineVal: null,
+  hasInteracted: false,
+  showingFeedback: false,
+  trialStartTime: 0,
+  results: []
+};
+
+function initUI() {
+  if (!canvas) return;
+  const randId = "PILOT_" + Math.floor(1000 + Math.random() * 9000);
+  document.getElementById("pidInput").value = randId;
+  document.getElementById("orderSelect").value = Math.random() < 0.5 ? "scatter_first" : "pdf_first";
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("demo") === "1") {
+    const demoBtn = document.getElementById("quickDemoBtn");
+    if (demoBtn) demoBtn.classList.remove("hidden");
+  }
+
+  let dragging = false;
+  function updatePointer(e) {
+    if (!state.currentStim || state.showingFeedback) return;
+    const t = state.trials[state.currentIdx];
+    if (t.chartType === "count_filter") return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const plotW = canvas.width - PAD.left - PAD.right;
+    const plotH = canvas.height - PAD.top - PAD.bottom;
+
+    if (t.chartType === "pdf_multi") {
+      state.guidelineVal = clamp(((px - PAD.left) / plotW) * 100, 0, 100);
+    } else {
+      state.guidelineVal = clamp((1 - (py - PAD.top) / plotH) * 100, 0, 100);
+    }
+    state.hasInteracted = true;
+    document.getElementById("submitTrialBtn").disabled = false;
+    renderCurrentCanvas();
+  }
+
+  canvas.addEventListener("pointerdown", (e) => { dragging = true; canvas.setPointerCapture(e.pointerId); updatePointer(e); });
+  canvas.addEventListener("pointermove", (e) => { if (dragging) updatePointer(e); });
+  canvas.addEventListener("pointerup", () => { dragging = false; });
+
+  window.addEventListener("keydown", (e) => {
+    if (document.getElementById("screenTrial").classList.contains("hidden") || state.showingFeedback) return;
+    const t = state.trials[state.currentIdx];
+    if (t.chartType === "count_filter") return;
+    if (state.guidelineVal === null) state.guidelineVal = 50;
+    let moved = false;
+    if (t.chartType === "pdf_multi") {
+      if (e.key === "ArrowLeft") { state.guidelineVal = clamp(state.guidelineVal - 0.8, 0, 100); moved = true; }
+      if (e.key === "ArrowRight") { state.guidelineVal = clamp(state.guidelineVal + 0.8, 0, 100); moved = true; }
+    } else {
+      if (e.key === "ArrowUp") { state.guidelineVal = clamp(state.guidelineVal + 0.8, 0, 100); moved = true; }
+      if (e.key === "ArrowDown") { state.guidelineVal = clamp(state.guidelineVal - 0.8, 0, 100); moved = true; }
+    }
+    if (moved) {
+      e.preventDefault();
+      state.hasInteracted = true;
+      document.getElementById("submitTrialBtn").disabled = false;
+      renderCurrentCanvas();
+    }
+  });
+}
+
+// Chinese-only UI helpers removed unused toggleLang
+
+function startExperiment(mode) {
+  if (!document.getElementById("cvdSelfCheck").checked && mode === "pilot_full") {
+    alert(lang === "zh" ? "请先勾选视力与色觉确认框。" : "Please confirm the vision check box first.");
+    return;
+  }
+  state.pid = document.getElementById("pidInput").value.trim() || "PILOT_ANON";
+  state.mode = mode;
+  state.blockOrder = document.getElementById("orderSelect").value;
+  // Independent random seed per participant session
+  state.participantSeed = hashStringSeed(`${state.pid}_${Date.now()}_${Math.random()}`);
+  state.trials = buildTrialSequence(mode, state.blockOrder, state.participantSeed);
+  state.currentIdx = 0;
+  state.results = [];
+  state.cvdStep = 0;
+
+  document.getElementById("screenWelcome").classList.add("hidden");
+  document.getElementById("screenCvd").classList.remove("hidden");
+  renderCvdPlate();
+}
+
+function renderCvdPlate() {
+  const plate = state.cvdPlates[state.cvdStep];
+  document.getElementById("cvdCounter").textContent = `Check ${state.cvdStep + 1} of ${state.cvdPlates.length}`;
+  document.getElementById("cvdTargetSwatch").style.backgroundColor = plate.target;
+  document.getElementById("cvdNextBtn").disabled = true;
+
+  const container = document.getElementById("cvdOptions");
+  container.innerHTML = "";
+  const shuffled = shuffle(plate.options, mulberry32(101 + state.cvdStep * 33));
+  shuffled.forEach((hex) => {
+    const div = document.createElement("div");
+    div.className = "plate-option";
+    div.style.backgroundColor = hex;
+    div.onclick = () => {
+      document.querySelectorAll(".plate-option").forEach(o => o.classList.remove("selected"));
+      div.classList.add("selected");
+      plate.selected = hex;
+      plate.pass = (hex.toUpperCase() === plate.target.toUpperCase());
+      document.getElementById("cvdNextBtn").disabled = false;
+    };
+    container.appendChild(div);
+  });
+}
+
+function submitCvd() {
+  state.cvdStep++;
+  if (state.cvdStep < state.cvdPlates.length) {
+    renderCvdPlate();
+  } else {
+    document.getElementById("screenCvd").classList.add("hidden");
+    document.getElementById("screenTrial").classList.remove("hidden");
+    loadTrial();
+  }
+}
+
+function loadTrial() {
+  const t = state.trials[state.currentIdx];
+  state.currentStim = generateStimulusData(t);
+  state.guidelineVal = null;
+  state.hasInteracted = false;
+  state.showingFeedback = false;
+  state.trialStartTime = performance.now();
+
+  const total = state.trials.length;
+  document.getElementById("progressText").textContent = `${state.currentIdx + 1} / ${total}`;
+  document.getElementById("progressBar").style.width = `${((state.currentIdx + 1) / total) * 100}%`;
+  const BLOCK_LABELS = {
+    calibration: "Warm-up Check",
+    baseline_single: "Single-Color Baseline",
+    baseline_filter: "Dot Counting Baseline",
+    training_scatter: "Scatterplot Practice",
+    composed_scatter: "Scatterplot Study",
+    training_pdf: "Curve Chart Practice",
+    composed_pdf: "Curve Chart Study"
+  };
+  document.getElementById("phaseLabel").textContent = BLOCK_LABELS[t.block] || t.block;
+  const submitBtn = document.getElementById("submitTrialBtn");
+  submitBtn.disabled = true;
+  submitBtn.textContent = I18N[lang].confirm;
+
+  const badge = document.getElementById("practiceBadge");
+  if (t.isTraining) {
+    badge.classList.remove("hidden");
+    badge.textContent = I18N[lang].practiceBadge;
+  } else {
+    badge.classList.add("hidden");
+  }
+
+  const sliderBox = document.getElementById("countSliderBox");
+  if (t.chartType === "count_filter") {
+    sliderBox.classList.remove("hidden");
+    document.getElementById("countSlider").value = 0;
+    document.getElementById("countReadout").textContent = "0";
+    document.getElementById("readoutText").textContent = I18N[lang].hintSlider;
+  } else {
+    sliderBox.classList.add("hidden");
+    document.getElementById("readoutText").textContent = I18N[lang].hintLine;
+  }
+
+  updateTrialPrompt();
+  renderCurrentCanvas();
+}
+
+function updateTrialPrompt() {
+  const t = state.trials[state.currentIdx];
+  const pal = PALETTES[t.paletteId];
+  const colorName = lang === "zh" ? pal.namesZh[t.targetIdx] : pal.names[t.targetIdx];
+  document.getElementById("trialSwatch").style.backgroundColor = pal.colors[t.targetIdx];
+
+  let msg = "";
+  if (t.isCalib) msg = I18N[lang].calibPrompt(colorName);
+  else if (t.chartType === "count_filter") msg = I18N[lang].countPrompt(colorName);
+  else if (t.chartType === "pdf_multi") msg = I18N[lang].pdfPrompt(colorName);
+  else msg = I18N[lang].scatterPrompt(colorName);
+
+  if (t.isTraining) msg = I18N[lang].practicePrefix + msg;
+  document.getElementById("trialPrompt").textContent = msg;
+}
+
+function onCountSliderChange() {
+  const val = document.getElementById("countSlider").value;
+  document.getElementById("countReadout").textContent = val;
+  state.guidelineVal = Number(val);
+  state.hasInteracted = true;
+  document.getElementById("submitTrialBtn").disabled = false;
+}
+
+function renderCurrentCanvas() {
+  const t = state.trials[state.currentIdx];
+  const stim = state.currentStim;
+  const W = canvas.width;
+  const H = canvas.height;
+  const plotW = W - PAD.left - PAD.right;
+  const plotH = H - PAD.top - PAD.bottom;
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = "#e2e8f0";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#64748b";
+  ctx.font = "12px -apple-system, sans-serif";
+
+  for (let tick = 0; tick <= 100; tick += 20) {
+    if (t.chartType === "pdf_multi") {
+      const x = PAD.left + (tick / 100) * plotW;
+      ctx.beginPath();
+      ctx.moveTo(x, PAD.top);
+      ctx.lineTo(x, H - PAD.bottom);
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText(String(tick), x, H - PAD.bottom + 18);
+    } else {
+      const y = PAD.top + (1 - tick / 100) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(PAD.left, y);
+      ctx.lineTo(W - PAD.right, y);
+      ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(String(tick), PAD.left - 8, y + 4);
+    }
+  }
+
+  ctx.strokeStyle = "#94a3b8";
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(PAD.left, PAD.top, plotW, plotH);
+
+  if (t.chartType === "pdf_multi") {
+    const scaleMax = stim.globalMaxDens * 1.15;
+    for (const c of stim.curves) {
+      ctx.beginPath();
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 2.6;
+      for (let xVal = 0; xVal <= 100; xVal += 0.5) {
+        const dens = evalSkewedMixturePdf(xVal, c);
+        const px = PAD.left + (xVal / 100) * plotW;
+        const py = H - PAD.bottom - (dens / scaleMax) * plotH;
+        if (xVal === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  } else {
+    for (const p of stim.points) {
+      const px = PAD.left + (p.x / 100) * plotW;
+      const py = PAD.top + (1 - p.y / 100) * plotH;
+      ctx.beginPath();
+      ctx.arc(px, py, 4.6, 0, 2 * Math.PI);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+    }
+  }
+
+  if (state.guidelineVal !== null && t.chartType !== "count_filter") {
+    ctx.save();
+    ctx.strokeStyle = "#0f172a";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 4]);
+    if (t.chartType === "pdf_multi") {
+      const x = PAD.left + (state.guidelineVal / 100) * plotW;
+      ctx.beginPath();
+      ctx.moveTo(x, PAD.top);
+      ctx.lineTo(x, H - PAD.bottom);
+      ctx.stroke();
+    } else {
+      const y = PAD.top + (1 - state.guidelineVal / 100) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(PAD.left, y);
+      ctx.lineTo(W - PAD.right, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+    if (!state.showingFeedback) {
+      document.getElementById("readoutText").textContent = `Current estimate: ${state.guidelineVal.toFixed(1)}`;
+    }
+  }
+
+  // Training-only feedback line showing true mean
+  if (state.showingFeedback && stim.actualTargetMean !== null) {
+    ctx.save();
+    ctx.strokeStyle = "#16a34a";
+    ctx.lineWidth = 2.5;
+    if (t.chartType === "pdf_multi") {
+      const x = PAD.left + (stim.actualTargetMean / 100) * plotW;
+      ctx.beginPath();
+      ctx.moveTo(x, PAD.top);
+      ctx.lineTo(x, H - PAD.bottom);
+      ctx.stroke();
+    } else {
+      const y = PAD.top + (1 - stim.actualTargetMean / 100) * plotH;
+      ctx.beginPath();
+      ctx.moveTo(PAD.left, y);
+      ctx.lineTo(W - PAD.right, y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function handleTrialAction() {
+  if (!state.hasInteracted) return;
+  const t = state.trials[state.currentIdx];
+
+  if (t.isTraining && !state.showingFeedback) {
+    state.showingFeedback = true;
+    renderCurrentCanvas();
+    const trueMean = state.currentStim.actualTargetMean.toFixed(1);
+    const est = state.guidelineVal.toFixed(1);
+    if (t.chartType === "pdf_multi") {
+      document.getElementById("readoutText").textContent =
+        lang === "zh"
+          ? `练习提示：绿色实线刚好把曲线左右分成面积相等的两半（${trueMean}），你的选择是 ${est}。`
+          : `Practice feedback: green solid line splits the curve into two equal halves (${trueMean}); your estimate = ${est}.`;
+    } else {
+      document.getElementById("readoutText").textContent =
+        lang === "zh"
+          ? `练习提示：绿色实线是这组圆点的准确平均高度（${trueMean}），你的选择是 ${est}。`
+          : `Practice feedback: green solid line = exact average height (${trueMean}); your estimate = ${est}.`;
+    }
+    document.getElementById("submitTrialBtn").textContent = I18N[lang].continueNext;
+    return;
+  }
+
+  recordAndAdvance();
+}
+
+function recordAndAdvance() {
+  const rtMs = Math.round(performance.now() - state.trialStartTime);
+  const t = state.trials[state.currentIdx];
+  const stim = state.currentStim;
+
+  let userEst = state.guidelineVal;
+  let trueTarget = stim.actualTargetMean;
+  let rawErr = null;
+  let signedPull = null;
+
+  if (t.chartType === "count_filter") {
+    userEst = Number(document.getElementById("countSlider").value);
+    trueTarget = stim.actualCount;
+    rawErr = userEst - trueTarget;
+  } else {
+    const errs = computeSignedPullError(userEst, stim.actualTargetMean, t.dir);
+    rawErr = errs.rawError;
+    signedPull = errs.signedPull;
+  }
+
+  state.results.push({
+    participant_id: state.pid,
+    participant_seed: state.participantSeed,
+    mode: state.mode,
+    block_order: state.blockOrder,
+    cvd_pass_all: state.cvdPlates.every(p => p.pass),
+    trial_number: t.trialNumber,
+    block: t.block,
+    chart_type: t.chartType,
+    palette_id: t.paletteId,
+    fairness_index: PALETTES[t.paletteId].fairness,
+    target_idx: t.targetIdx,
+    target_hex: PALETTES[t.paletteId].colors[t.targetIdx],
+    distractor_dir: t.dir,
+    separation: t.sep,
+    skew_dir: t.skewDir || 0,
+    is_calib: Boolean(t.isCalib),
+    is_training: Boolean(t.isTraining),
+    true_target: Number(trueTarget.toFixed(3)),
+    true_arith_mean: stim.actualArithMean !== undefined && stim.actualArithMean !== null ? Number(stim.actualArithMean.toFixed(3)) : Number(trueTarget.toFixed(3)),
+    true_mode_x: stim.actualModeX !== null ? Number(stim.actualModeX.toFixed(3)) : null,
+    true_distractor: stim.actualDistMean !== null ? Number(stim.actualDistMean.toFixed(3)) : null,
+    user_estimate: Number(userEst.toFixed(3)),
+    raw_error: Number(rawErr.toFixed(3)),
+    signed_pull_error: signedPull !== null ? Number(signedPull.toFixed(3)) : null,
+    rt_ms: rtMs
+  });
+
+  state.currentIdx++;
+  if (state.currentIdx < state.trials.length) {
+    loadTrial();
+  } else {
+    showEndScreen();
+  }
+}
+
+function buildPayload() {
+  return {
+    participant_id: state.pid,
+    participant_seed: state.participantSeed,
+    mode: state.mode,
+    block_order: state.blockOrder,
+    cvd_plates: state.cvdPlates,
+    completed_at: new Date().toISOString(),
+    trials: state.results
+  };
+}
+
+function getSubmitEndpoint() {
+  const params = new URLSearchParams(window.location.search);
+  const custom = params.get("endpoint");
+  if (custom) return custom;
+  if (DEFAULT_SUBMIT_ENDPOINT) return DEFAULT_SUBMIT_ENDPOINT;
+  const host = window.location.hostname;
+  const isLocalServer = host === "localhost" || host === "127.0.0.1" || host.startsWith("192.168.") || host.startsWith("10.");
+  if (isLocalServer && (window.location.protocol === "http:" || window.location.protocol === "https:")) {
+    return "/api/submit";
+  }
+  return null;
+}
+
+async function uploadResults(payload) {
+  const box = document.getElementById("uploadStatusBox");
+  const endpoint = getSubmitEndpoint();
+  if (!endpoint) {
+    box.innerHTML = `<span class="badge ok">Final Step</span> Please click <b>Download CSV (Send to Researcher)</b> below and send the downloaded <code>.csv</code> file to Shiyi. Thank you!`;
+    return;
+  }
+
+  try {
+    const resp = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json().catch(() => ({}));
+    const savedMsg = data.csv_path ? `Saved on server (${data.csv_path})` : "Submitted successfully";
+    box.innerHTML = `<span class="badge ok">Auto-Saved</span> ${savedMsg}. You may still download a backup copy below.`;
+  } catch (err) {
+    box.innerHTML = `<span class="badge warn">Manual Backup Needed</span> Could not auto-upload (${err.message}). Please click <b>Download CSV</b> below and send it to the researcher.`;
+  }
+}
+
+function showEndScreen() {
+  document.getElementById("screenTrial").classList.add("hidden");
+  document.getElementById("screenEnd").classList.remove("hidden");
+  document.getElementById("phaseLabel").textContent = "Completed";
+
+  const composed = state.results.filter(r => !r.is_training && (r.block === "composed_scatter" || r.block === "composed_pdf"));
+  const fairTrials = composed.filter(r => r.palette_id === "fair");
+  const unfairTrials = composed.filter(r => r.palette_id === "unfair");
+  const meanAbs = (arr) => arr.length ? (arr.reduce((s, r) => s + Math.abs(r.raw_error), 0) / arr.length).toFixed(2) : "N/A";
+  const medianRt = (arr) => {
+    if (!arr.length) return "N/A";
+    const s = arr.map(r => r.rt_ms).sort((a, b) => a - b);
+    return (s[Math.floor(s.length / 2)] / 1000).toFixed(2) + "s";
+  };
+  const cvdPass = state.cvdPlates.every(p => p.pass) ? "PASS" : "FAIL";
+
+  const grid = document.getElementById("summaryGrid");
+  grid.innerHTML = `
+    <div class="stat-box"><div class="stat-val">${meanAbs(fairTrials)}</div><div class="stat-lbl">Fair Avg Error</div></div>
+    <div class="stat-box"><div class="stat-val">${meanAbs(unfairTrials)}</div><div class="stat-lbl">Unfair Avg Error</div></div>
+    <div class="stat-box"><div class="stat-val">${medianRt(fairTrials)} / ${medianRt(unfairTrials)}</div><div class="stat-lbl">Median Time (Fair / Unfair)</div></div>
+    <div class="stat-box"><div class="stat-val">${cvdPass} (${state.results.length})</div><div class="stat-lbl">Color Check (Trials)</div></div>
+  `;
+
+  uploadResults(buildPayload());
+}
+
+function downloadJSON() {
+  const payload = buildPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.pid}_project1_pilot.json`;
+  a.click();
+}
+
+function downloadCSV() {
+  if (!state.results.length) return;
+  const headers = Object.keys(state.results[0]);
+  const lines = [headers.join(",")];
+  for (const row of state.results) {
+    lines.push(headers.map(h => row[h] === null ? "" : JSON.stringify(row[h])).join(","));
+  }
+  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.pid}_project1_pilot.csv`;
+  a.click();
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener("DOMContentLoaded", initUI);
+}
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    PALETTES,
+    buildTrialSequence,
+    generateStimulusData,
+    computeSignedPullError,
+    integrateCurveMeanAndPeak
+  };
+}
+</script>
+</body>
+</html>
