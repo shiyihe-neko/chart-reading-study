@@ -101,6 +101,8 @@
     background: #ffffff;
     cursor: crosshair;
     touch-action: none;
+    max-width: 100%;
+    height: auto;
   }
   .controls {
     display: flex;
@@ -206,7 +208,7 @@
     <!-- SCREEN 1: SETUP -->
     <div id="screenWelcome">
       <h1>Visual Chart Reading Study (Pilot)</h1>
-      <p>Welcome! In this short study (~10 mins), you will look at simple dot and curve charts and mark the center of one target color at a time. No math background needed — just follow your visual impression!</p>
+      <p>Welcome! In this short study (~10 mins), you will look at simple dot and curve charts and mark the center of one target color at a time. No math background needed — just follow your visual impression! (Best completed on a laptop or desktop browser.)</p>
 
       <div class="row" style="margin-top:16px;">
         <label for="pidInput" style="font-size:13px;">Participant ID:</label>
@@ -280,7 +282,8 @@
 
       <div class="controls" style="margin-top:18px;">
         <button class="btn" onclick="downloadCSV()">Download CSV (Send to Researcher)</button>
-        <button class="btn secondary" onclick="downloadJSON()">Download Raw JSON (Optional)</button>
+        <button class="btn secondary" onclick="copyCSV()">Copy CSV Text</button>
+        <button class="btn secondary" onclick="downloadJSON()">Download JSON (Optional)</button>
       </div>
     </div>
   </div>
@@ -307,7 +310,7 @@ const PALETTES = {
     id: "unfair",
     fairness: 0.382,
     colors: ["#62738D", "#6E755A", "#836A80", "#4D7A78", "#D33A07"],
-    names: ["Slate Blue", "Sage Olive", "Dusty Mauve", "Muted Teal", "Vivid Red-Orange"],
+    names: ["Blue-Grey", "Olive Green", "Muted Purple", "Teal", "Red-Orange"],
     namesZh: ["灰蓝色", "灰橄榄绿", "灰紫色", "灰青色", "亮红橙色"],
     distractorIndex: 4 // #D33A07, L*=48.1, C*=82.0, salience = 75.33
   }
@@ -573,7 +576,7 @@ function buildTrialSequence(mode, blockOrder, participantSeed = 20261218) {
     }));
   }
 
-  const part0 = shuffle([...baselineSingle, ...baselineCount], rng);
+  const part0 = [...shuffle(baselineSingle, rng), ...shuffle(baselineCount, rng)];
   const part1 = [...trainingScatter, ...shuffle(scatterComposed, rng)];
   const part2 = [...trainingPdf, ...shuffle(pdfComposed, rng)];
 
@@ -781,8 +784,10 @@ function initUI() {
     const t = state.trials[state.currentIdx];
     if (t.chartType === "count_filter") return;
     const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const py = e.clientY - rect.top;
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const px = (e.clientX - rect.left) * scaleX;
+    const py = (e.clientY - rect.top) * scaleY;
     const plotW = canvas.width - PAD.left - PAD.right;
     const plotH = canvas.height - PAD.top - PAD.bottom;
 
@@ -1176,7 +1181,7 @@ async function uploadResults(payload) {
   const box = document.getElementById("uploadStatusBox");
   const endpoint = getSubmitEndpoint();
   if (!endpoint) {
-    box.innerHTML = `<span class="badge ok">Final Step</span> Please click <b>Download CSV (Send to Researcher)</b> below and send the downloaded <code>.csv</code> file to Shiyi. Thank you!`;
+    box.innerHTML = `<span class="badge ok">Final Step</span> Click <b>Download CSV (Send to Researcher)</b> below and send the <code>.csv</code> file to Shiyi. (If inside WeChat or an in-app browser where downloads fail, use <b>Copy CSV Text</b> or open in Safari/Chrome.)`;
     return;
   }
 
@@ -1219,7 +1224,34 @@ function showEndScreen() {
     <div class="stat-box"><div class="stat-val">${cvdPass} (${state.results.length})</div><div class="stat-lbl">Color Check (Trials)</div></div>
   `;
 
+  try {
+    localStorage.setItem("project1_last_result_csv", buildCSVString());
+  } catch (_) {}
   uploadResults(buildPayload());
+}
+
+function buildCSVString() {
+  if (!state.results.length) return "";
+  const headers = Object.keys(state.results[0]);
+  const lines = [headers.join(",")];
+  for (const row of state.results) {
+    lines.push(headers.map(h => row[h] === null ? "" : JSON.stringify(row[h])).join(","));
+  }
+  return lines.join("\n");
+}
+
+function copyCSV() {
+  const csvStr = buildCSVString();
+  if (!csvStr) return;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(csvStr).then(() => {
+      alert("CSV copied to clipboard! You can paste and send it directly.");
+    }).catch(() => {
+      prompt("Copy the CSV text below:", csvStr);
+    });
+  } else {
+    prompt("Copy the CSV text below:", csvStr);
+  }
 }
 
 function downloadJSON() {
@@ -1232,13 +1264,9 @@ function downloadJSON() {
 }
 
 function downloadCSV() {
-  if (!state.results.length) return;
-  const headers = Object.keys(state.results[0]);
-  const lines = [headers.join(",")];
-  for (const row of state.results) {
-    lines.push(headers.map(h => row[h] === null ? "" : JSON.stringify(row[h])).join(","));
-  }
-  const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+  const csvStr = buildCSVString();
+  if (!csvStr) return;
+  const blob = new Blob([csvStr], { type: "text/csv;charset=utf-8;" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `${state.pid}_project1_pilot.csv`;
