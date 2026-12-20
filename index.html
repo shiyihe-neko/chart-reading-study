@@ -300,10 +300,10 @@ const DEFAULT_SUBMIT_ENDPOINT = "";
 const PALETTES = {
   fair: {
     id: "fair",
-    fairness: 0.995,
-    colors: ["#2B76B7", "#4E7E3F", "#7368B1", "#846E55", "#976373"],
-    names: ["Blue", "Green", "Purple", "Brown", "Rose"],
-    namesZh: ["蓝色", "绿色", "紫色", "棕色", "玫瑰红"],
+    fairness: 0.996,
+    colors: ["#0F77B7", "#21824E", "#7F65AD", "#807148", "#916767"],
+    names: ["Blue", "Green", "Purple", "Ochre", "Rosewood"],
+    namesZh: ["蓝色", "绿色", "紫色", "赭石棕", "暗玫红"],
     distractorIndex: 4
   },
   unfair: {
@@ -323,7 +323,7 @@ let lang = "en";
 const I18N = {
   en: {
     title: "Visual Chart Reading Study (Pilot)",
-    subtitle: "Welcome! In this short study (~10 mins), you will look at simple dot and curve charts and mark the center of one target color at a time. No math background needed — just follow your visual impression!",
+    subtitle: "Welcome! In this short study (~10 mins), you will look at simple dot and curve charts and mark the center of one target color at a time. No math background needed — go with your quick visual impression (~3–5 seconds per chart, no need to overthink)!",
     consentText: "I confirm I have normal (or corrected-to-normal) vision and no known color vision deficiency.",
     startFull: "Start Full Pilot (64 trials + 2 checks)",
     startDemo: "Quick Demo (10 trials)",
@@ -1017,9 +1017,12 @@ function renderCurrentCanvas() {
       const px = PAD.left + (p.x / 100) * plotW;
       const py = PAD.top + (1 - p.y / 100) * plotH;
       ctx.beginPath();
-      ctx.arc(px, py, 4.6, 0, 2 * Math.PI);
+      ctx.arc(px, py, 5.6, 0, 2 * Math.PI);
       ctx.fillStyle = p.color;
       ctx.fill();
+      ctx.lineWidth = 0.85;
+      ctx.strokeStyle = "rgba(255,255,255,0.85)";
+      ctx.stroke();
     }
   }
 
@@ -1141,7 +1144,9 @@ function recordAndAdvance() {
     user_estimate: Number(userEst.toFixed(3)),
     raw_error: Number(rawErr.toFixed(3)),
     signed_pull_error: signedPull !== null ? Number(signedPull.toFixed(3)) : null,
-    rt_ms: rtMs
+    rt_ms: rtMs,
+    viewport_w: window.innerWidth,
+    viewport_h: window.innerHeight
   });
 
   state.currentIdx++;
