@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 1: Theory, Algorithms &amp; Literature References</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 64px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f8fafc; color: #0f172a; line-height: 1.55;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 22px 26px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #0f172a; }
+  h2 { margin: 28px 0 12px; font-size: 18px; color: #1e293b; border-left: 4px solid #0f77b7; padding-left: 10px; }
+  .sub { margin: 0; font-size: 14px; color: #475569; }
+  .link-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn-link {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+    background: #0f77b7; color: #ffffff;
+  }
+  .btn-link.secondary { background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1; }
+  table {
+    width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0;
+    border-radius: 12px; overflow: hidden; margin-bottom: 24px; font-size: 13px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  th, td { padding: 11px 13px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 600; font-size: 12.5px; }
+  tr:last-child td { border-bottom: none; }
+  a.ref-link {
+    color: #0f77b7; font-weight: 600; text-decoration: none; word-break: break-word;
+  }
+  a.ref-link:hover { text-decoration: underline; }
+  .tag {
+    display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 7px;
+    border-radius: 6px; background: #eff6ff; color: #1d4ed8; margin-bottom: 4px;
+  }
+  .tag.gap { background: #fef3c7; color: #92400e; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11.8px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f172a;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Theory, Algorithms &amp; Reference Map (Project 1)</h1>
+    <p class="sub">Concise overview of foundational papers, standards, and statistical algorithms — and how each directly shapes our study.</p>
+    <div class="link-bar">
+      <a class="btn-link" href="./briefing.html">&larr; Back to Pilot Briefing</a>
+      <a class="btn-link secondary" href="https://shiyihe-neko.github.io/chart-reading-study/" target="_blank" rel="noopener">Open Live Pilot Study</a>
+    </div>
+  </header>
+
+  <h2>1. Core Perceptual Theories &amp; Related Visualization Work</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26%;">Reference &amp; Link</th>
+        <th style="width:32%;">What It Established</th>
+        <th style="width:42%;">Direct Impact on Project 1 (Adopt vs. Extend)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <span class="tag">Core Foundation</span><br>
+          <strong>Visual Decoding Operators</strong><br>
+          Long et al. (IEEE VIS 2026)<br>
+          <a class="ref-link" href="https://arxiv.org/abs/2604.02220" target="_blank" rel="noopener">arXiv:2604.02220 &nearr;</a>
+        </td>
+        <td>Models chart reading as composing independent spatial decoding operators (e.g., <code>ProjectToAxis</code>, <code>BisectArea</code>) parameterized by visual angle. Left <em>"values in perceptually-uniform color spaces"</em> as future work.</td>
+        <td><strong>Adopted:</strong> Skewed PDF <code>BisectArea</code> equal-area task, scatter mean projection, 2 practice + test block layout, and distributional Bayesian modeling.<br><strong>Extended:</strong> Prepends <code>FilterByColor</code> to test whether uneven color salience breaks operator independence via bias, spread (&sigma;), and RT.</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="tag gap">Key Contrast</span><br>
+          <strong>The Weighted Average Illusion</strong><br>
+          Hong, Witt &amp; Szafir (IEEE TVCG 2021)<br>
+          <a class="ref-link" href="https://doi.org/10.1109/TVCG.2021.3114783" target="_blank" rel="noopener">DOI: 10.1109/TVCG.2021.3114783 &nearr;</a>
+        </td>
+        <td>In single-class trivariate scatterplots where dot size or lightness encodes a variable, averaging <em>all</em> dots gets pulled toward darker or larger points.</td>
+        <td><strong>How we differ:</strong> First, we lock lightness (<code>L* &approx; 48</code>) and size completely equal so luminance/size confounds are zero. Second, our distractor is an <em>irrelevant category</em> that participants are instructed to ignore — testing if chroma salience leaks past color filtering.</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="tag gap">Key Contrast</span><br>
+          <strong>Average Value in Multiclass Scatterplots</strong><br>
+          Gleicher et al. (IEEE TVCG 2013)<br>
+          <a class="ref-link" href="https://doi.org/10.1109/TVCG.2013.183" target="_blank" rel="noopener">DOI: 10.1109/TVCG.2013.183 &nearr;</a>
+        </td>
+        <td>Showed viewers can compare relative class means ("which group is higher?") in multiclass scatterplots even with distractor points when using well-balanced palettes.</td>
+        <td><strong>How we differ:</strong> They tested binary relative comparison with balanced colors; we measure continuous coordinate estimation bias, spread inflation, and filtering latency when one class holds extreme chroma salience vs. muted peers.</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="tag">Inference &amp; Naming</span><br>
+          <strong>Signal Detection &amp; Color Lineups</strong><br>
+          Long &amp; Kay (IEEE BELIV 2024)<br>
+          <a class="ref-link" href="https://doi.org/10.1109/BELIV64461.2024.00008" target="_blank" rel="noopener">DOI: 10.1109/BELIV64461.2024.00008 &nearr;</a>
+        </td>
+        <td>Used Signal Detection Theory on visual lineups and highlighted how color ramps and ambiguous color naming drive perceptual inference errors.</td>
+        <td>Informed our color-name ambiguity checks (<code>namability</code> margin audit that caught and resolved an early purple/blue collision) and separating bias from sensitivity/noise.</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="tag">Attention &amp; Red Effect</span><br>
+          <strong>Warm-Hue Capture &amp; Search Asymmetry</strong><br>
+          Elliot &amp; Maier (Adv. Exp. Soc. Psychol. 2012)<br>
+          <a class="ref-link" href="https://doi.org/10.1016/B978-0-12-394286-9.00002-0" target="_blank" rel="noopener">DOI: 10.1016/B978-0-12-394286-9.00002-0 &nearr;</a>
+        </td>
+        <td>Pre-attentive vision shows search asymmetry: red and warm orange hues capture bottom-up attention and autonomic arousal faster than cool blues/greens.</td>
+        <td>Motivated testing <code>#D33A07</code> (vivid red-orange) as our primary distractor and adding the small warm-hue term in heuristic <code>S</code>; also motivates our full-paper non-red-orange test palette (<code>P4</code>, e.g., <code>#A726FF</code>) to decouple hue vs. chroma.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. Color Standards, Calibration &amp; Statistical Algorithms</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26%;">Algorithm / Standard &amp; Link</th>
+        <th style="width:32%;">What It Does</th>
+        <th style="width:42%;">How We Use It in Project 1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>
+          <strong>CIELAB / CIELCh &amp; CIEDE2000</strong><br>
+          Sharma, Wu &amp; Dalal (2005)<br>
+          <a class="ref-link" href="https://doi.org/10.1002/col.20070" target="_blank" rel="noopener">DOI: 10.1002/col.20070 &nearr;</a><br>
+          Szafir (2018) · <a class="ref-link" href="https://doi.org/10.1109/TVCG.2017.2744359" target="_blank" rel="noopener">Mark-Size Color Diff &nearr;</a>
+        </td>
+        <td>Maps sRGB to human-uniform lightness (<code>L*</code>), chroma (<code>C*</code>), hue (<code>h&deg;</code>), and computes perceptual color difference <code>&Delta;E<sub>00</sub></code>.</td>
+        <td>Locks all 10 colors to <code>L* = 47.9–48.1</code>, sets <code>min &Delta;E<sub>00</sub> &ge; 12.0</code> (<code>22.88</code> Fair, <code>15.07</code> Unfair), and tracks raw chroma <code>C*</code> directly alongside heuristic salience <code>S</code>.</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>WCAG 2.1 Relative Contrast</strong><br>
+          W3C Standard<br>
+          <a class="ref-link" href="https://www.w3.org/TR/WCAG21/" target="_blank" rel="noopener">w3.org/TR/WCAG21 &nearr;</a>
+        </td>
+        <td>Defines relative luminance ratio <code>(L1+0.05)/(L2+0.05)</code>; requires <code>&ge; 3.0:1</code> for graphical objects on white.</td>
+        <td>Guarantees every single color hits <code>4.80–4.84:1</code> on <code>#FFFFFF</code>, proving errors are not caused by low-contrast washed-out colors.</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Machado CVD Simulation</strong><br>
+          Machado et al. (IEEE TVCG 2009)<br>
+          <a class="ref-link" href="https://doi.org/10.1109/TVCG.2009.113" target="_blank" rel="noopener">DOI: 10.1109/TVCG.2009.113 &nearr;</a>
+        </td>
+        <td>Physiological linear-RGB matrices simulating protanopia, deuteranopia, and tritanopia.</td>
+        <td>Audits our iso-luminant palettes (where Unfair fails deuteranopia at <code>2.27 &Delta;E<sub>00</sub></code>), which directly justifies our 2-plate color screen (<code>Chart 1</code>) to restrict the main sample to normal trichromats.</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Virtual Chinrest &amp; reVISit</strong><br>
+          Li et al. (Scientific Reports 2020)<br>
+          <a class="ref-link" href="https://doi.org/10.1038/s41598-019-57204-1" target="_blank" rel="noopener">DOI: 10.1038/s41598-019-57204-1 &nearr;</a> · <a class="ref-link" href="https://revisit.dev/" target="_blank" rel="noopener">revisit.dev &nearr;</a>
+        </td>
+        <td>Credit-card size calibration + 13.5&deg; physiological blind-spot task measuring viewing distance online.</td>
+        <td>Planned upgrade (<code>Chart 7</code>) for the full N = 60 study to convert pixel errors and cluster spacing into degrees of visual angle matching Long et al. (2026).</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Deterministic Stimulus PRNG</strong><br>
+          FNV-1a + Mulberry32 + Box-Muller + Fisher-Yates
+        </td>
+        <td>Reproducible per-participant and per-trial seeded sampling &amp; draw-order shuffling.</td>
+        <td>Logs <code>participant_seed</code> for exact reconstruction of every stimulus, shuffles all 98 scatter dots to remove z-order occlusion bias, and underpins our planned audited Stimulus Bank.</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Distributional Bayesian <code>brms</code></strong><br>
+          Bürkner (J. Stat. Softw. 2017)<br>
+          <a class="ref-link" href="https://doi.org/10.18637/jss.v080.i01" target="_blank" rel="noopener">DOI: 10.18637/jss.v080.i01 &nearr;</a>
+        </td>
+        <td>Hierarchical Student-t regression jointly modeling mean location (<code>&mu;</code>) and spread (<code>&sigma;</code>), plus LOO-CV model comparison.</td>
+        <td>Powering our formal analysis script (<code>src/analyze_pilot_brms.R</code>) to estimate directional pull, variance inflation, <code>log_rt</code> moderation, and heavy-tailed robustness.</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

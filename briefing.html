@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 1: Color Salience Fairness in Visual Decoding Operators — Pilot Briefing</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; padding: 28px 20px 64px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f8fafc; color: #0f172a; line-height: 1.55;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; }
+  header {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 22px 26px; margin-bottom: 22px; box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  h1 { margin: 0 0 6px; font-size: 22px; color: #0f172a; }
+  h2 { margin: 30px 0 14px; font-size: 18px; color: #1e293b; border-left: 4px solid #0f77b7; padding-left: 10px; }
+  .sub { margin: 0; font-size: 14px; color: #475569; }
+  .scope-box {
+    margin-top: 14px; padding: 12px 15px; border-radius: 10px;
+    background: #f0f9ff; border: 1px solid #bae6fd; font-size: 13.2px; color: #0c4a6e;
+  }
+  .scope-box p { margin: 0 0 6px; }
+  .scope-box ul { margin: 0 0 0 18px; padding: 0; }
+  .scope-box li { margin-bottom: 3px; }
+  .link-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px;
+  }
+  .btn-link {
+    display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 8px;
+    background: #0f77b7; color: #ffffff; transition: opacity 0.15s;
+  }
+  .btn-link:hover { opacity: 0.9; }
+  .btn-link.secondary {
+    background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;
+  }
+  .nav-pill {
+    text-decoration: none; font-size: 12px; color: #475569; padding: 5px 10px;
+    border-radius: 999px; background: #f8fafc; border: 1px solid #e2e8f0;
+  }
+  .nav-pill:hover { background: #e2e8f0; color: #0f172a; }
+
+  .palette-strip { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 16px; }
+  .pal-box {
+    flex: 1 1 360px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px;
+  }
+  .pal-title { font-size: 13px; font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+  .sw-item { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #334155; background: #fff; border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 8px; }
+  .sw-dot { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.12); display: inline-block; }
+
+  .chart-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 18px;
+  }
+  .card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+    padding: 16px; display: flex; flex-direction: column; gap: 10px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .card.planned { border-style: dashed; background: #f8fafc; }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .num-badge {
+    background: #0f77b7; color: #fff; font-size: 12px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; white-space: nowrap;
+  }
+  .card.planned .num-badge { background: #64748b; }
+  .trial-tag { font-size: 11.5px; color: #64748b; background: #f1f5f9; padding: 2px 8px; border-radius: 6px; }
+  .card-title { font-size: 15.5px; font-weight: 600; color: #0f172a; margin: 2px 0; }
+  .canvas-box {
+    width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; min-height: 170px;
+  }
+  canvas { display: block; max-width: 100%; height: auto; }
+  .meta-block { font-size: 12.8px; color: #334155; }
+  .meta-label { font-weight: 600; color: #0f172a; }
+
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px;
+  }
+  @media (max-width: 720px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+  .kpi-card {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px 16px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .kpi-kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #0f77b7; }
+  .kpi-val { font-size: 20px; font-weight: 700; color: #0f172a; margin: 4px 0; }
+  .kpi-desc { font-size: 12.5px; color: #475569; margin: 0; }
+
+  .plot-panel {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px;
+    margin-bottom: 18px; box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  .plot-title { font-size: 14px; font-weight: 600; color: #0f172a; margin: 0 0 10px; }
+
+  table {
+    width: 100%; border-collapse: collapse; background: #ffffff; border: 1px solid #e2e8f0;
+    border-radius: 12px; overflow: hidden; margin-bottom: 20px; font-size: 13px;
+    box-shadow: 0 2px 6px rgba(15,23,42,0.03);
+  }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { background: #f1f5f9; color: #0f172a; font-weight: 600; font-size: 12.2px; }
+  tr:last-child td { border-bottom: none; }
+  .sub-cell { display: block; font-size: 11.2px; color: #64748b; margin-top: 2px; font-weight: 400; }
+  .hi-err { color: #b91c1c; font-weight: 700; }
+  .hi-strat { color: #0f77b7; font-weight: 700; }
+  .table-note { font-size: 12px; color: #475569; margin: -12px 0 18px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f172a;
+  }
+  .example-box {
+    background: #fefce8; border: 1px solid #fde68a; border-radius: 10px;
+    padding: 13px 16px; font-size: 13px; color: #713f12; margin-bottom: 20px;
+  }
+  .advisor-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;
+    padding: 16px 18px; font-size: 13.2px; color: #1e3a8a;
+  }
+  .advisor-box ul { margin: 8px 0 0 18px; padding: 0; }
+  .advisor-box li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Project 1: Categorical Color Salience Fairness in Visual Decoding Operators</h1>
+    <p class="sub">Pilot Study Briefing (N = 4 Real Participants) · Experimental Design, Controlled Metrics &amp; Preliminary Findings</p>
+    <div class="link-bar">
+      <a class="btn-link" href="https://shiyihe-neko.github.io/chart-reading-study/" target="_blank" rel="noopener">Open Live Online Pilot Study (GitHub Pages) &rarr;</a>
+      <a class="btn-link secondary" href="./references.html">Theory, Algorithms &amp; References &rarr;</a>
+      <a class="btn-link secondary" href="https://github.com/shiyihe-neko/chart-reading-study" target="_blank" rel="noopener">Public Study Repo</a>
+      <a class="nav-pill" href="#sec-charts">1. Charts (1–7)</a>
+      <a class="nav-pill" href="#sec-palette">2. Palette Controls</a>
+      <a class="nav-pill" href="#sec-metrics">3. Outcome Metrics</a>
+      <a class="nav-pill" href="#sec-results">4. Pilot Results (N = 4)</a>
+    </div>
+    <div class="scope-box">
+      <p><strong>What This Study Tests (Extending Long et al., IEEE VIS 2026):</strong> Long et al. modeled spatial decoding operators (e.g., <code>ProjectToAxis</code>, <code>BisectArea</code>) on Cartesian charts and explicitly left color decoding for future work. We prepend a new <code>FilterByColor</code> step before their spatial operators (<code>FilterByColor &rarr; ProjectToAxis / BisectArea</code>) to test:</p>
+      <ul>
+        <li><strong>Boundary Check (Operator Independence):</strong> Even when all colors match on lightness (<code>L* &approx; 48</code>), <code>WCAG &ge; 4.8:1</code>, and <code>&Delta;E<sub>00</sub> &ge; 15</code>, does one overly vivid distractor leak past color filtering to bias mean estimates, widen spread, or slow response time?</li>
+        <li><strong>Model Extension (Adding Color Parameters):</strong> With formal data across fairness levels and viewing speeds, salience imbalance (<code>F</code> / chroma <code>C*</code>) and reading time (<code>log_rt</code>) can be added directly into their decoding model as predictors of bias (<code>&Delta;&mu;</code>) and noise (<code>&sigma;</code>).</li>
+      </ul>
+    </div>
+    <div class="palette-strip">
+      <div class="pal-box">
+        <div class="pal-title"><span>Fair Palette (F = 0.996 | min &Delta;E<sub>00</sub> = 22.88)</span><span>L* &approx; 48 | Mean C* = 34.58 | Mean S = 38.02</span></div>
+        <div class="swatches">
+          <div class="sw-item"><span class="sw-dot" style="background:#0F77B7"></span>Target 0 #0F77B7</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#21824E"></span>Target 1 #21824E</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#7F65AD"></span>Target 2 #7F65AD</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#807148"></span>Bg 3 #807148</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#916767"></span>Control 4 #916767</div>
+        </div>
+      </div>
+      <div class="pal-box">
+        <div class="pal-title"><span>Unfair Palette (F = 0.382 | min &Delta;E<sub>00</sub> = 15.07)</span><span>L* &approx; 48 | Mean C* = 29.36 | Mean S = 37.89</span></div>
+        <div class="swatches">
+          <div class="sw-item"><span class="sw-dot" style="background:#62738D"></span>Target 0 #62738D</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#6E755A"></span>Target 1 #6E755A</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#836A80"></span>Target 2 #836A80</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#4D7A78"></span>Bg 3 #4D7A78</div>
+          <div class="sw-item"><span class="sw-dot" style="background:#D33A07"></span>Distractor 4 #D33A07 (C*=82.0, S=75.33)</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <h2 id="sec-charts">1. Study Stimuli &amp; Task Structure (Charts 1–7)</h2>
+  <div class="chart-grid">
+    <div class="card">
+      <div class="card-head">
+        <span class="num-badge">Chart 1</span>
+        <span class="trial-tag">2 Pre-Study Checks</span>
+      </div>
+      <div class="card-title">Color Discrimination Screen (<code>screenCvd</code>)</div>
+      <div class="canvas-box" style="flex-direction:column;padding:12px;gap:10px;">
+        <div style="font-size:12px;color:#475569;">Pick the swatch that matches the top color:</div>
+        <div style="width:36px;height:36px;border-radius:6px;background:#62738D;border:1px solid #94a3b8;"></div>
+        <div style="display:flex;gap:10px;">
+          <div style="width:42px;height:28px;border-radius:5px;background:#62738D;border:2px solid #0f172a;"></div>
+          <div style="width:42px;height:28px;border-radius:5px;background:#6E755A;"></div>
+          <div style="width:42px;height:28px;border-radius:5px;background:#836A80;"></div>
+          <div style="width:42px;height:28px;border-radius:5px;background:#4D7A78;"></div>
+        </div>
+      </div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> Target swatch (Check 1: <code>#62738D</code>; Check 2: <code>#6E755A</code>) above 4 iso-luminant choices.</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Screens normal trichromatic vision online. Failing either check flags <code>cvd_pass_all = false</code> for exclusion.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num-badge">Chart 2</span>
+        <span class="trial-tag">Trials 1 &amp; 38 (2 Trials)</span>
+      </div>
+      <div class="card-title">Attention Calibration (<code>calibration</code>)</div>
+      <div class="canvas-box"><canvas id="c2" width="320" height="170"></canvas></div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> Single color (<code>#0F77B7</code>), 22 tight dots (<code>sdY = 3.5</code>) centered at 28 or 74. Drag horizontal dashed line.</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Interaction warm-up + attention QC (typical error 0.5–2 units; error &gt; 12.0 excludes the participant).</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num-badge">Chart 3</span>
+        <span class="trial-tag">Part 0a: Trials 2–6 (5 Trials)</span>
+      </div>
+      <div class="card-title">Single-Color Hue Check (<code>baseline_single</code>)</div>
+      <div class="canvas-box"><canvas id="c3" width="320" height="170"></canvas></div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> 1 color shown alone (25 dots, <code>sdY = 7.0</code>, center 34–66): tests 2 higher-chroma hues from Fair vs. 3 muted hues from Unfair, with no other colors or bright distractor present.</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Checks how accurately people judge muted hues on white by themselves before placing them in a 5-color unfair palette.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num-badge">Chart 4</span>
+        <span class="trial-tag">Part 0b: Trials 7–11 (5 Trials)</span>
+      </div>
+      <div class="card-title">5-Color Counting Filter Task (<code>baseline_filter</code>)</div>
+      <div class="canvas-box"><canvas id="c4" width="320" height="170"></canvas></div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> All 5 palette colors scattered together without any mean estimation (9–13 target dots + 6–10 dots each for 4 other colors); count via 0–30 slider.</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Isolates our added front-end <code>FilterByColor</code> step alone, testing whether Unfair palette competition makes finding target dots slower or more error-prone.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num-badge">Chart 5</span>
+        <span class="trial-tag">2 Practice + 24 Scored (Part 1 or 2)</span>
+      </div>
+      <div class="card-title">Multi-Class Scatterplot (<code>composed_scatter</code>)</div>
+      <div class="canvas-box"><canvas id="c5" width="320" height="170"></canvas></div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> 98 dots (<code>r = 5.6px</code>, white stroke, shuffled draw order): 25 target + 25 distractor (<code>#916767</code> or <code>#D33A07</code>) + 3&times;16 bg; sep &plusmn;18 or &plusmn;34.</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Core Test 1 (<code>ProjectToAxis</code>): tests if high-chroma irrelevant distractors pull target means, inflate spread, or slow RT.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <span class="num-badge">Chart 6</span>
+        <span class="trial-tag">2 Practice + 24 Scored (Part 1 or 2)</span>
+      </div>
+      <div class="card-title">Overlapping Skewed PDFs (<code>composed_pdf</code>)</div>
+      <div class="canvas-box"><canvas id="c6" width="320" height="170"></canvas></div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> 5 solid <code>2.6px</code> skewed mixture curves (|mean &minus; peak| &ge; 3.5). Drag vertical line to split target area 50/50 (<code>BisectArea</code>).</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Core Test 2 (<code>BisectArea</code>): evaluates cross-mark generalization and ensures participants integrate area rather than clicking peaks.</div>
+    </div>
+
+    <div class="card planned">
+      <div class="card-head">
+        <span class="num-badge">Chart 7 (Planned)</span>
+        <span class="trial-tag">Full-Paper Upgrade</span>
+      </div>
+      <div class="card-title">Virtual Chinrest Calibration (Visual Angle)</div>
+      <div class="canvas-box" style="flex-direction:column;gap:8px;padding:12px;">
+        <div style="width:150px;height:94px;border:2px dashed #0f77b7;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#0f77b7;background:#eff6ff;">Standard Card: 85.6 mm</div>
+        <div style="font-size:11.5px;color:#64748b;">Card slider + blind-spot test &rarr; <code>px_per_deg</code></div>
+      </div>
+      <div class="meta-block"><span class="meta-label">Setup:</span> ~25s reVISit/jsPsych Virtual Chinrest measuring pixel density and viewing distance.</div>
+      <div class="meta-block"><span class="meta-label">Purpose:</span> Converts chart separations and errors into physical visual-angle degrees to match Long et al. (VIS 2026).</div>
+    </div>
+  </div>
+
+  <h2 id="sec-palette">2. Controlled Palette Metrics</h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:20%;">Metric</th>
+        <th style="width:33%;">Calculation</th>
+        <th style="width:22%;">Controlled Values</th>
+        <th style="width:25%;">Methodological Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>CIELCh (<code>L*</code>, <code>C*</code>, <code>h&deg;</code>)</strong></td>
+        <td>CIE D65 conversion from sRGB to CIELAB / CIELCh.</td>
+        <td>All 10 colors locked at <code>L* = 47.9–48.1</code>; <code>#D33A07</code> has <code>C* = 82.0</code>.</td>
+        <td>Eliminates luminance contrast confounds (strict iso-luminance).</td>
+      </tr>
+      <tr>
+        <td><strong>WCAG 2.1 Contrast</strong></td>
+        <td><code>(L_lighter + 0.05) / (L_darker + 0.05)</code> vs. <code>#FFFFFF</code>.</td>
+        <td>Threshold <code>&ge; 3.0:1</code>; all 10 colors <code>4.80–4.84:1</code>.</td>
+        <td>Guarantees equal legibility against white across both conditions.</td>
+      </tr>
+      <tr>
+        <td><strong>CIEDE2000 (<code>&Delta;E<sub>00</sub></code>)</strong></td>
+        <td>Standard pairwise perceptual distance (<code>min_delta_e00</code>).</td>
+        <td>Threshold <code>&ge; 12.0</code>; Fair min <code>22.88</code>, Unfair min <code>15.07</code>.</td>
+        <td>Confirms adjacent categories remain clearly distinguishable.</td>
+      </tr>
+      <tr>
+        <td><strong>Salience Score <code>S</code> &amp; Mean <code>S</code></strong></td>
+        <td><code>100 &times; (0.45&times;|L*&minus;100|/100 + 0.45&times;C*/100) &times; warm(h&deg;)</code><br>where <code>warm(h&deg;) = 1 + 0.15cos(h&minus;45&deg;) + 0.10sin(2h)</code>.</td>
+        <td>Fair Mean S = <code>38.02</code> (Mean C* = <code>34.58</code>)<br>Unfair Mean S = <code>37.89</code> (Mean C* = <code>29.36</code>; pop-out C* = <code>82.0</code>, S = <code>75.33</code>)</td>
+        <td><strong>What S is:</strong> a simple 0–100 estimate of how much a color stands out on white. It combines three things: brightness gap from the background (<code>L*</code>), saturation (<code>C*</code>), and a small warm-hue bump (warm hues tend to catch the eye faster). Because those weights are a practical rule of thumb rather than fixed constants, we also hold <code>L* &approx; 48</code> constant and report raw chroma <code>C*</code> directly.</td>
+      </tr>
+      <tr>
+        <td><strong>Fairness Index <code>F</code></strong></td>
+        <td><code>F = max(0, 1 - 1.25&times;&sigma;_S/S&#772;)</code>; ratio <code>max(S)/min(S)</code>.</td>
+        <td>Fair: <code>0.996</code> (<code>1.01&times;</code>)<br>Unfair: <code>0.382</code> (<code>2.75&times;</code>)</td>
+        <td>Sole manipulated independent variable (IV) in the ablation pair.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="sec-metrics">3. Behavioral &amp; Modeling Metrics</h2>
+  <div class="example-box">
+    <strong>Scoring Rule for <code>signed_pull_error</code>:</strong>
+    <code>raw_error = user_estimate - true_target</code>, and <code>signed_pull_error = raw_error &times; distractor_dir</code> (where <code>dir = +1</code> if distractor is above/right and <code>-1</code> if below/left). Thus, <strong>positive values (&gt; 0)</strong> consistently indicate pull toward the distractor across both directions; <strong>0</strong> = unbiased; <strong>negative (&lt; 0)</strong> = shift away / overcompensation.
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:21%;">Metric</th>
+        <th style="width:34%;">Definition / Formula</th>
+        <th style="width:45%;">Interpretation &amp; Role</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong><code>true_target</code> &amp; <code>true_mode_x</code></strong></td>
+        <td>Scatter: empirical mean of rendered target dots.<br>PDF: 50/50 equal-area median via numerical integration; <code>true_mode_x</code> = peak.</td>
+        <td>Ground truth anchor; comparing estimates to <code>true_mode_x</code> confirms area integration instead of peak-clicking.</td>
+      </tr>
+      <tr>
+        <td><strong><code>mean_abs_err</code></strong></td>
+        <td>Condition mean of <code>|user_estimate - true_target|</code>.</td>
+        <td>Direction-free accuracy loss across isolated baselines and composed tasks.</td>
+      </tr>
+      <tr>
+        <td><strong><code>mean_pull</code> / <code>med_pull</code></strong></td>
+        <td>Mean and median of <code>signed_pull_error</code>; paired contrast <code>unfair_minus_fair</code>.</td>
+        <td>Primary directional bias metric (&Delta;&mu;); median resists rare cluster-confusion outliers.</td>
+      </tr>
+      <tr>
+        <td><strong><code>sd_pull</code></strong></td>
+        <td>Sample standard deviation of <code>signed_pull_error</code>.</td>
+        <td>Operator uncertainty / spread inflation (&Delta;&sigma;) even when mean bias is near zero.</td>
+      </tr>
+      <tr>
+        <td><strong><code>rt_ms</code> / <code>median_rt_ms</code></strong></td>
+        <td>Response latency in ms (summarized by median).</td>
+        <td>Quantifies filtering effort cost and speed-moderation effects (fast scan vs. deliberate control).</td>
+      </tr>
+      <tr>
+        <td><strong><code>brms</code> Student-t Model</strong><br><em>(Planned for N = 60)</em></td>
+        <td>Planned Bayesian mixed-effects model (<code>brms</code>) predicting both mean bias (&Delta;&mu;) and error spread (&sigma;) across Fair vs. Unfair while accounting for individual differences.</td>
+        <td>Scheduled for the formal N = 60 dataset (not run yet on N = 4 pilot). Uses a Student-t distribution so rare mis-clicks don't skew the average, and will be checked against a normal model via <code>loo_compare</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2 id="sec-results">4. Preliminary Pilot Findings (N = 4 Real Participants)</h2>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-kicker">Filter Cost (Chart 4)</div>
+      <div class="kpi-val">1.38 &rarr; 2.58 Dots (SD 1.89 &rarr; 3.29)</div>
+      <p class="kpi-desc">Counting error and SD nearly doubled under Unfair colors (median RT <code>10.7s &rarr; 15.2s</code>), suggesting uneven salience first impairs finding all target dots (<code>FilterByColor</code>).</p>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-kicker">Spread &amp; Accuracy Loss (Charts 5 &amp; 6)</div>
+      <div class="kpi-val">PDF SD 1.33 &rarr; 2.42 | Scatter 7.07 &rarr; 7.80</div>
+      <p class="kpi-desc">Both composed tasks showed higher error (PDF <code>1.06 &rarr; 1.68</code>; Scatter <code>2.84 &rarr; 3.31</code>) and larger spread SD under Unfair, while PDF latency slowed (<code>5.66s &rarr; 6.23s</code>).</p>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-kicker">Directional Pull Bias (Charts 5 &amp; 6)</div>
+      <div class="kpi-val">Scatter +1.48 &rarr; +2.00 | PDF +0.28 &rarr; +0.26</div>
+      <p class="kpi-desc">Overall scatter pull was positive and higher in Unfair (<code>2.4s</code> fast reader: mean <code>+7.28</code> / med <code>+2.63</code>; slow viewers <code>4.4–9.1s</code> resisted at RT/counting cost), while PDF pull stayed near zero.</p>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-kicker">Single-Color Hue Check (Chart 3)</div>
+      <div class="kpi-val">1.22 vs. 1.54 Err (SD 1.42 vs. 1.38)</div>
+      <p class="kpi-desc">Shown alone (no palette competition), muted hues (<code>C*&approx;16</code>) had similar spread and only a <code>+0.32</code> mean gap vs. higher-chroma hues (<code>C*&approx;43</code>)—far smaller than 5-color gaps.</p>
+    </div>
+  </div>
+
+  <div class="plot-panel">
+    <p class="plot-title">Pooled Pilot Results Across All Tasks (N = 4 Real Participants; 1. Mean Error &middot; 2. Spread SD &middot; 3. Directional Pull)</p>
+    <canvas id="pilotChart" width="1080" height="330"></canvas>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Participant</th>
+        <th>1-Color Err<br><span class="sub-cell">Rich &rarr; Muted (Ch 3)</span></th>
+        <th>Filter Dots (F &rarr; U)<br><span class="sub-cell">Abs Err &amp; Med RT (Ch 4)</span></th>
+        <th>Scatter Err (F &rarr; U)<br><span class="sub-cell">Abs Err &amp; Spread SD (Ch 5)</span></th>
+        <th>Scatter Mean Pull<br><span class="sub-cell">Fair &rarr; Unfair (Ch 5)</span></th>
+        <th>Scatter Med RT<br><span class="sub-cell">Fair / Unfair (Ch 5)</span></th>
+        <th>PDF Abs Err<br><span class="sub-cell">Fair &rarr; Unfair (Ch 6)</span></th>
+        <th>PDF Spread SD<br><span class="sub-cell">Fair &rarr; Unfair (Ch 6)</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>PILOT_7410</code><span class="sub-cell">pdf_first &middot; QC PASS</span></td>
+        <td>0.83 &rarr; 2.23</td>
+        <td>3.50 &rarr; 3.67<span class="sub-cell">4.6s &rarr; 5.1s</span></td>
+        <td>6.79 &rarr; <span class="hi-err">8.01</span><span class="sub-cell">SD 12.6 &rarr; 13.5</span></td>
+        <td>+3.51 &rarr; <span class="hi-err">+7.28</span></td>
+        <td><span class="hi-strat">2.44s / 2.34s</span><span class="sub-cell">Fastest reader</span></td>
+        <td>1.56 &rarr; <span class="hi-err">2.46</span></td>
+        <td>1.78 &rarr; <span class="hi-err">3.10</span></td>
+      </tr>
+      <tr>
+        <td><code>PILOT_2504</code><span class="sub-cell">scatter_first &middot; QC PASS</span></td>
+        <td>1.07 &rarr; 1.58</td>
+        <td>0.00 &rarr; <span class="hi-err">2.67</span><span class="sub-cell">16.9s &rarr; <span class="hi-err">26.8s</span></span></td>
+        <td>2.77 &rarr; 3.18<span class="sub-cell">SD 6.80 &rarr; 5.57</span></td>
+        <td>+1.50 &rarr; +1.39</td>
+        <td>7.28s / 7.08s</td>
+        <td>1.59 &rarr; <span class="hi-err">3.03</span></td>
+        <td>1.80 &rarr; <span class="hi-err">3.64</span></td>
+      </tr>
+      <tr>
+        <td><code>PILOT_4513</code><span class="sub-cell">scatter_first &middot; QC PASS</span></td>
+        <td>1.91 &rarr; 0.90</td>
+        <td>1.50 &rarr; 1.67<span class="sub-cell">6.3s &rarr; <span class="hi-err">15.0s</span></span></td>
+        <td>1.04 &rarr; 0.71<span class="sub-cell">SD 1.17 &rarr; 0.88</span></td>
+        <td>+0.70 &rarr; +0.21</td>
+        <td>4.47s / 4.43s</td>
+        <td>0.41 &rarr; 0.74</td>
+        <td>0.50 &rarr; <span class="hi-err">1.28</span></td>
+      </tr>
+      <tr>
+        <td><code>PILOT_4424</code><span class="sub-cell">pdf_first &middot; QC PASS</span></td>
+        <td>1.07 &rarr; 1.44</td>
+        <td>0.50 &rarr; <span class="hi-err">2.33</span><span class="sub-cell">17.2s &rarr; 19.7s</span></td>
+        <td>0.77 &rarr; <span class="hi-err">1.34</span><span class="sub-cell">SD 0.91 &rarr; <span class="hi-err">1.55</span></span></td>
+        <td>+0.21 &rarr; <span class="hi-strat">-0.89</span><span class="sub-cell">Overcorrection</span></td>
+        <td>6.29s / <span class="hi-strat">9.10s</span><span class="sub-cell">+2.8s control</span></td>
+        <td>0.67 &rarr; 0.49</td>
+        <td>0.77 &rarr; 0.63</td>
+      </tr>
+      <tr style="background:#f8fafc;font-weight:600;">
+        <td>Pooled (N = 4)<span class="sub-cell">2/2 Bal &middot; All QC PASS</span></td>
+        <td>1.22 &rarr; 1.54</td>
+        <td>1.38 &rarr; <span class="hi-err">2.58</span><span class="sub-cell">10.7s &rarr; <span class="hi-err">15.2s</span></span></td>
+        <td>2.84 &rarr; <span class="hi-err">3.31</span><span class="sub-cell">SD 7.07 &rarr; 7.80</span></td>
+        <td>+1.48 &rarr; <span class="hi-err">+2.00</span></td>
+        <td>5.33s / 5.32s</td>
+        <td>1.06 &rarr; <span class="hi-err">1.68</span></td>
+        <td>1.33 &rarr; <span class="hi-err">2.42</span></td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="table-note"><strong>Highlight key:</strong> <span class="hi-err">Red bold</span> marks clear Unfair penalties (&ge; 1.5&times; jump or &ge; +0.85 error/pull increase, or &ge; +2.5s filter latency cost); <span class="hi-strat">Blue bold</span> marks the speed&ndash;accuracy strategy poles (2.4s fast scan vs. 9.1s deliberate overcorrection).</p>
+
+  <div class="advisor-box">
+    <strong>Pilot Data Interpretation &amp; Emerging Hypotheses (Exploratory Synthesis):</strong>
+    <ul>
+      <li><strong>Two-Stage Mechanism Seen in N = 4:</strong> Unfair chroma salience first impairs the front-end <code>FilterByColor</code> step (<code>baseline_filter</code> abs error doubled <code>1.38 &rarr; 2.58</code>, RT <code>10.7s &rarr; 15.2s</code>) and inflates continuous curve error &amp; spread (<code>composed_pdf</code> abs error <code>1.06 &rarr; 1.68</code>, SD <code>1.33 &rarr; 2.42</code>, RT <code>5.66s &rarr; 6.23s</code>). On scatterplots, fast scanning (<code>PILOT_7410</code>, ~2.4s) yields large positive pull (mean <code>+7.28</code>), whereas slow deliberate viewing (<code>PILOT_4424</code>, 9.1s) suppresses/reverses directional pull (mean <code>-0.89</code>) via top-down overcompensation while shifting the cost to RT (+2.8s) and counting errors.</li>
+      <li><strong>H1 (Speed-Moderated Directional Pull):</strong> Under fast visual scanning (~2–4s), an irrelevant vivid distractor pulls spatial mean estimates toward itself (<code>signed_pull_error &gt; 0</code>); longer deliberate viewing attenuates or reverses this pull (<code>is_unfair &times; log_rt</code> interaction).</li>
+      <li><strong>H2 (Accuracy, Variance &amp; Latency Penalty):</strong> Even when deliberate attention neutralizes mean directional pull, Unfair salience systematically increases decoding error (<code>abs_error</code>), prediction spread (<code>&sigma;</code>), and filtering RT across <code>FilterByColor</code> and <code>BisectArea</code>.</li>
+      <li><strong>H3 (Insufficiency of Standard Compliance):</strong> Strict iso-luminance (<code>L* &approx; 48</code>), passing WCAG contrast (<code>&ge; 4.8:1</code>), and pairwise discriminability (<code>&Delta;E<sub>00</sub> &ge; 15</code>) are insufficient to protect multi-class visual decoding when chroma salience is unbalanced.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+function m32(a){return function(){let t=a+=0x6D2B79F5;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};}
+function rn(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+
+function drawFrame(id){
+  const c=document.getElementById(id), ctx=c.getContext("2d");
+  ctx.fillStyle="#fff"; ctx.fillRect(0,0,c.width,c.height);
+  ctx.strokeStyle="#e2e8f0"; ctx.lineWidth=1;
+  for(let i=1;i<=3;i++){
+    const y=14+(c.height-28)*i/4;
+    ctx.beginPath(); ctx.moveTo(16,y); ctx.lineTo(c.width-16,y); ctx.stroke();
+  }
+  ctx.strokeStyle="#94a3b8"; ctx.strokeRect(16,14,c.width-32,c.height-28);
+  return {ctx, W:c.width, H:c.height, pw:c.width-32, ph:c.height-28};
+}
+function dot(ctx,x,y,col,r=4.2){
+  ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fillStyle=col; ctx.fill();
+  ctx.lineWidth=0.7; ctx.strokeStyle="rgba(255,255,255,0.85)"; ctx.stroke();
+}
+
+(()=>{
+  const {ctx,pw,ph}=drawFrame("c2"), r=m32(101);
+  for(let i=0;i<22;i++) dot(ctx, 26+r()*(pw-20), 14+(1-(72+rn(r)*3.5)/100)*ph, "#0F77B7", 3.8);
+  ctx.setLineDash([5,4]); ctx.strokeStyle="#0f172a"; ctx.lineWidth=1.5;
+  const ly=14+(1-0.72)*ph; ctx.beginPath(); ctx.moveTo(16,ly); ctx.lineTo(16+pw,ly); ctx.stroke();
+})();
+
+(()=>{
+  const {ctx,pw,ph}=drawFrame("c3"), r=m32(202);
+  for(let i=0;i<25;i++) dot(ctx, 26+r()*(pw-20), 14+(1-(48+rn(r)*7.0)/100)*ph, "#6E755A", 4.0);
+  ctx.setLineDash([5,4]); ctx.strokeStyle="#0f172a"; ctx.lineWidth=1.5;
+  const ly=14+(1-0.48)*ph; ctx.beginPath(); ctx.moveTo(16,ly); ctx.lineTo(16+pw,ly); ctx.stroke();
+})();
+
+(()=>{
+  const {ctx,pw,ph}=drawFrame("c4"), r=m32(303);
+  const cols=["#62738D","#6E755A","#836A80","#4D7A78","#D33A07"], pts=[];
+  cols.forEach((col,idx)=>{ const n=idx===0?11:8; for(let i=0;i<n;i++) pts.push([24+r()*(pw-16), 20+r()*(ph-12), col]); });
+  pts.sort(()=>r()-0.5).forEach(p=>dot(ctx,p[0],p[1],p[2],4.0));
+})();
+
+(()=>{
+  const {ctx,pw,ph}=drawFrame("c5"), r=m32(404), pts=[];
+  for(let i=0;i<25;i++) pts.push([26+r()*(pw-20), 14+(1-(30+rn(r)*6.5)/100)*ph, "#62738D"]);
+  for(let i=0;i<25;i++) pts.push([26+r()*(pw-20), 14+(1-(68+rn(r)*6.5)/100)*ph, "#D33A07"]);
+  [["#6E755A",48],["#836A80",55],["#4D7A78",38]].forEach(([col,m])=>{
+    for(let i=0;i<16;i++) pts.push([24+r()*(pw-16), Math.max(20,Math.min(14+ph-6, 14+(1-(m+rn(r)*14)/100)*ph)), col]);
+  });
+  pts.sort(()=>r()-0.5).forEach(p=>dot(ctx,p[0],p[1],p[2],4.1));
+  ctx.setLineDash([5,4]); ctx.strokeStyle="#0f172a"; ctx.lineWidth=1.5;
+  const ly=14+(1-0.33)*ph; ctx.beginPath(); ctx.moveTo(16,ly); ctx.lineTo(16+pw,ly); ctx.stroke();
+})();
+
+(()=>{
+  const {ctx,pw,ph}=drawFrame("c6");
+  function npdf(x,m,s){const z=(x-m)/s;return Math.exp(-0.5*z*z)/(s*Math.sqrt(2*Math.PI));}
+  function mix(x,m,sd1,sd2,sk){return 0.72*npdf(x,m-sk*4.2,sd1)+0.28*npdf(x,m+sk*10.8,sd2);}
+  const curves=[["#62738D",33,5.2,9.0,1],["#6E755A",48,5.8,9.5,-1],["#836A80",55,5.4,8.8,1],["#4D7A78",41,6.0,9.8,-1],["#D33A07",68,5.0,8.6,-1]];
+  let mx=0;
+  for(const [col,m,s1,s2,sk] of curves) for(let x=0;x<=100;x+=0.5) mx=Math.max(mx,mix(x,m,s1,s2,sk));
+  for(const [col,m,s1,s2,sk] of curves){
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=2.1;
+    for(let x=0;x<=100;x+=0.5){
+      const px=16+(x/100)*pw, py=14+ph-(mix(x,m,s1,s2,sk)/(mx*1.12))*ph;
+      if(x===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+  ctx.setLineDash([5,4]); ctx.strokeStyle="#0f172a"; ctx.lineWidth=1.5;
+  const vx=16+0.33*pw; ctx.beginPath(); ctx.moveTo(vx,14); ctx.lineTo(vx,14+ph); ctx.stroke();
+})();
+
+// Section 4 Pilot Comparison (2x2 Symmetrical Panels: Mean Error, Pull Bias, Spread SD, Counting Filter)
+(()=>{
+  const c = document.getElementById("pilotChart");
+  if (!c) return;
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, W, H);
+
+  function drawPanel(cfg) {
+    const { x0, y0, pw, ph, title, yTitle, maxVal, groups, legends, splitAfter } = cfg;
+    const tPad = 58, bPad = 54, lPad = 56, rPad = 14;
+    const innerW = pw - lPad - rPad;
+    const innerH = ph - tPad - bPad;
+    const gx = x0 + lPad;
+    const gy = y0 + tPad;
+
+    ctx.fillStyle = "#f8fafc";
+    ctx.fillRect(x0 + 5, y0 + 5, pw - 10, ph - 10);
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x0 + 5, y0 + 5, pw - 10, ph - 10);
+
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "bold 13px sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText(title, x0 + 16, y0 + 24);
+
+    // Legends row
+    let lx = x0 + 16;
+    ctx.font = "11px sans-serif";
+    legends.forEach((lg) => {
+      ctx.fillStyle = lg.col; ctx.fillRect(lx, y0 + 33, 9, 9);
+      ctx.fillStyle = "#334155"; ctx.fillText(lg.text, lx + 13, y0 + 41);
+      lx += 22 + ctx.measureText(lg.text).width;
+    });
+
+    // Gridlines & Y-ticks
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.fillStyle = "#64748b";
+    ctx.font = "10.5px sans-serif";
+    ctx.textAlign = "right";
+    for (let v = 0; v <= 4; v++) {
+      const val = (maxVal * v) / 4;
+      const y = gy + innerH * (1 - v / 4);
+      ctx.beginPath(); ctx.moveTo(gx, y); ctx.lineTo(gx + innerW, y); ctx.stroke();
+      ctx.fillText(val.toFixed(1), gx - 6, y + 4);
+    }
+
+    // Y-axis title
+    ctx.save();
+    ctx.translate(x0 + 18, gy + innerH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillStyle = "#475569";
+    ctx.font = "600 10.5px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(yTitle, 0, 0);
+    ctx.restore();
+
+    // Bars
+    const grpW = innerW / groups.length;
+    const barW = Math.min(28, grpW * 0.30);
+    groups.forEach((g, i) => {
+      if (typeof splitAfter === "number" && i === splitAfter) {
+        const sx = gx + grpW * i;
+        ctx.save();
+        ctx.setLineDash([4, 3]);
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(sx, gy + 2); ctx.lineTo(sx, gy + innerH); ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#475569";
+        ctx.font = "bold 9.5px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("Unit: Dots", sx + grpW * 0.5, gy + 12);
+      }
+
+      const cx = gx + grpW * (i + 0.5);
+      const hA = (g.a / maxVal) * innerH;
+      const hB = (g.b / maxVal) * innerH;
+
+      ctx.fillStyle = g.colA;
+      ctx.fillRect(cx - barW - 2, gy + innerH - hA, barW, hA);
+      ctx.fillStyle = "#0f172a"; ctx.font = "bold 10.5px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(g.fmtA || g.a.toFixed(2), cx - barW / 2 - 2, gy + innerH - hA - 5);
+
+      ctx.fillStyle = g.colB;
+      ctx.fillRect(cx + 2, gy + innerH - hB, barW, hB);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(g.fmtB || g.b.toFixed(2), cx + barW / 2 + 2, gy + innerH - hB - 5);
+
+      ctx.fillStyle = "#334155"; ctx.font = "11px sans-serif";
+      g.label.split("\n").forEach((ln, li) => {
+        ctx.fillText(ln, cx, gy + innerH + 17 + li * 13.5);
+      });
+    });
+
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(gx, gy + innerH); ctx.lineTo(gx + innerW, gy + innerH); ctx.stroke();
+  }
+
+  const w1 = 410, w2 = 410, w3 = 260;
+
+  // Chart 1: Mean Error across ALL 4 tasks
+  drawPanel({
+    x0: 0, y0: 0, pw: w1, ph: H,
+    title: "1. Mean Error (All 4 Tasks)",
+    yTitle: "Mean Abs Error (0–100 | Dots)",
+    maxVal: 4.0,
+    splitAfter: 3,
+    legends: [
+      { col: "#0F77B7", text: "Fair / Rich" },
+      { col: "#D33A07", text: "Unfair (F=0.382)" },
+      { col: "#64748b", text: "Muted Alone" }
+    ],
+    groups: [
+      { label: "Scatter\n(Chart 5)", a: 2.84, b: 3.31, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "PDF\n(Chart 6)", a: 1.06, b: 1.68, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "1 Color\n(Chart 3)", a: 1.22, b: 1.54, colA: "#0F77B7", colB: "#64748b" },
+      { label: "Counting\n(Dots · Ch 4)", a: 1.38, b: 2.58, colA: "#0F77B7", colB: "#D33A07" }
+    ]
+  });
+
+  // Chart 2: Spread SD across ALL 4 tasks
+  drawPanel({
+    x0: w1, y0: 0, pw: w2, ph: H,
+    title: "2. Spread SD (All 4 Tasks)",
+    yTitle: "Spread SD (0–100 | Dots)",
+    maxVal: 10.0,
+    splitAfter: 3,
+    legends: [
+      { col: "#0F77B7", text: "Fair / Rich" },
+      { col: "#D33A07", text: "Unfair (F=0.382)" },
+      { col: "#64748b", text: "Muted Alone" }
+    ],
+    groups: [
+      { label: "Scatter\n(Chart 5)", a: 7.07, b: 7.80, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "PDF\n(Chart 6)", a: 1.33, b: 2.42, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "1 Color\n(Chart 3)", a: 1.42, b: 1.38, colA: "#0F77B7", colB: "#64748b" },
+      { label: "Counting\n(Dots · Ch 4)", a: 1.89, b: 3.29, colA: "#0F77B7", colB: "#D33A07" }
+    ]
+  });
+
+  // Chart 3: Directional Pull Bias (Distractor tasks only)
+  drawPanel({
+    x0: w1 + w2, y0: 0, pw: w3, ph: H,
+    title: "3. Directional Pull Bias",
+    yTitle: "Mean Signed Pull (0–100)",
+    maxVal: 4.0,
+    legends: [
+      { col: "#0F77B7", text: "Fair" },
+      { col: "#D33A07", text: "Unfair" }
+    ],
+    groups: [
+      { label: "Scatter\n(Chart 5)", a: 1.48, b: 2.00, fmtA: "+1.48", fmtB: "+2.00", colA: "#0F77B7", colB: "#D33A07" },
+      { label: "PDF\n(Chart 6)", a: 0.28, b: 0.26, fmtA: "+0.28", fmtB: "+0.26", colA: "#0F77B7", colB: "#D33A07" }
+    ]
+  });
+})();
+</script>
+</body>
+</html>
