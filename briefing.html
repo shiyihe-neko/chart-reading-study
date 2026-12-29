@@ -131,7 +131,7 @@
 <div class="wrap">
   <header>
     <h1>Project 1: Categorical Color Salience Fairness in Visual Decoding Operators</h1>
-    <p class="sub">Pilot Study Briefing (N = 4 Real Participants) · Experimental Design, Controlled Metrics &amp; Preliminary Findings</p>
+    <p class="sub">Pilot Study Briefing (N = 5 Real Participants) · Experimental Design, Controlled Metrics &amp; Preliminary Findings</p>
     <div class="link-bar">
       <a class="btn-link" href="https://shiyihe-neko.github.io/chart-reading-study/" target="_blank" rel="noopener">Open Live Online Pilot Study (GitHub Pages) &rarr;</a>
       <a class="btn-link secondary" href="./references.html">Theory, Algorithms &amp; References &rarr;</a>
@@ -139,7 +139,7 @@
       <a class="nav-pill" href="#sec-charts">1. Charts (1–7)</a>
       <a class="nav-pill" href="#sec-palette">2. Palette Controls</a>
       <a class="nav-pill" href="#sec-metrics">3. Outcome Metrics</a>
-      <a class="nav-pill" href="#sec-results">4. Pilot Results (N = 4)</a>
+      <a class="nav-pill" href="#sec-results">4. Pilot Results (N = 5)</a>
     </div>
     <div class="scope-box">
       <p><strong>What This Study Tests (Extending Long et al., IEEE VIS 2026):</strong> Long et al. modeled spatial decoding operators (e.g., <code>ProjectToAxis</code>, <code>BisectArea</code>) on Cartesian charts and explicitly left color decoding for future work. We prepend a new <code>FilterByColor</code> step before their spatial operators (<code>FilterByColor &rarr; ProjectToAxis / BisectArea</code>) to test:</p>
@@ -350,37 +350,37 @@
       <tr>
         <td><strong><code>brms</code> Student-t Model</strong><br><em>(Planned for N = 60)</em></td>
         <td>Planned Bayesian mixed-effects model (<code>brms</code>) predicting both mean bias (&Delta;&mu;) and error spread (&sigma;) across Fair vs. Unfair while accounting for individual differences.</td>
-        <td>Scheduled for the formal N = 60 dataset (not run yet on N = 4 pilot). Uses a Student-t distribution so rare mis-clicks don't skew the average, and will be checked against a normal model via <code>loo_compare</code>.</td>
+        <td>Scheduled for the formal N = 60 dataset (not run yet on N = 5 pilot). Uses a Student-t distribution so rare mis-clicks don't skew the average, and will be checked against a normal model via <code>loo_compare</code>.</td>
       </tr>
     </tbody>
   </table>
 
-  <h2 id="sec-results">4. Preliminary Pilot Findings (N = 4 Real Participants)</h2>
+  <h2 id="sec-results">4. Preliminary Pilot Findings (N = 5 Real Participants)</h2>
   <div class="kpi-grid">
     <div class="kpi-card">
       <div class="kpi-kicker">Filter Cost (Chart 4)</div>
-      <div class="kpi-val">1.38 &rarr; 2.58 Dots (SD 1.89 &rarr; 3.29)</div>
-      <p class="kpi-desc">Counting error and SD nearly doubled under Unfair colors (median RT <code>10.7s &rarr; 15.2s</code>), suggesting uneven salience first impairs finding all target dots (<code>FilterByColor</code>).</p>
+      <div class="kpi-val">1.10 &rarr; 2.20 Dots (SD 1.70 &rarr; 2.95)</div>
+      <p class="kpi-desc">Counting error exactly doubled and median RT jumped <code>+6.4s</code> (<code>8.59s &rarr; 14.98s</code>) under Unfair colors, showing uneven salience impairs <code>FilterByColor</code>.</p>
     </div>
     <div class="kpi-card">
       <div class="kpi-kicker">Spread &amp; Accuracy Loss (Charts 5 &amp; 6)</div>
-      <div class="kpi-val">PDF SD 1.33 &rarr; 2.42 | Scatter 7.07 &rarr; 7.80</div>
-      <p class="kpi-desc">Both composed tasks showed higher error (PDF <code>1.06 &rarr; 1.68</code>; Scatter <code>2.84 &rarr; 3.31</code>) and larger spread SD under Unfair, while PDF latency slowed (<code>5.66s &rarr; 6.23s</code>).</p>
+      <div class="kpi-val">PDF SD 1.52 &rarr; 2.46 | Scatter 6.39 &rarr; 7.09</div>
+      <p class="kpi-desc">Both composed tasks showed higher error (PDF <code>1.22 &rarr; 1.82</code>; Scatter <code>2.54 &rarr; 2.98</code>) and larger spread SD under Unfair, while PDF latency slowed (<code>5.13s &rarr; 5.72s</code>).</p>
     </div>
     <div class="kpi-card">
       <div class="kpi-kicker">Directional Pull Bias (Charts 5 &amp; 6)</div>
-      <div class="kpi-val">Scatter +1.48 &rarr; +2.00 | PDF +0.28 &rarr; +0.26</div>
-      <p class="kpi-desc">Overall scatter pull was positive and higher in Unfair (<code>2.4s</code> fast reader: mean <code>+7.28</code> / med <code>+2.63</code>; slow viewers <code>4.4–9.1s</code> resisted at RT/counting cost), while PDF pull stayed near zero.</p>
+      <div class="kpi-val">Scatter +1.07 &rarr; +1.47 | PDF +0.31 &rarr; +0.33</div>
+      <p class="kpi-desc">Pooled scatter pull stayed higher in Unfair (driven by the <code>2.4s</code> fast reader: mean <code>+7.28</code> / med <code>+2.63</code>), whereas mid-to-slow viewers (<code>3.2–9.1s</code>) avoided/overcorrected at RT and error cost.</p>
     </div>
     <div class="kpi-card">
       <div class="kpi-kicker">Single-Color Hue Check (Chart 3)</div>
-      <div class="kpi-val">1.22 vs. 1.54 Err (SD 1.42 vs. 1.38)</div>
-      <p class="kpi-desc">Shown alone (no palette competition), muted hues (<code>C*&approx;16</code>) had similar spread and only a <code>+0.32</code> mean gap vs. higher-chroma hues (<code>C*&approx;43</code>)—far smaller than 5-color gaps.</p>
+      <div class="kpi-val">1.16 vs. 1.58 Err (SD 1.33 vs. 1.24)</div>
+      <p class="kpi-desc">Shown alone (no palette competition), muted hues (<code>C*&approx;16</code>) had slightly lower spread and only a <code>+0.42</code> mean gap vs. higher-chroma hues (<code>C*&approx;43</code>)&mdash;far smaller than 5-color gaps.</p>
     </div>
   </div>
 
   <div class="plot-panel">
-    <p class="plot-title">Pooled Pilot Results Across All Tasks (N = 4 Real Participants; 1. Mean Error &middot; 2. Spread SD &middot; 3. Directional Pull)</p>
+    <p class="plot-title">Pooled Pilot Results Across All Tasks (N = 5 Real Participants; 1. Mean Error &middot; 2. Spread SD &middot; 3. Directional Pull)</p>
     <canvas id="pilotChart" width="1080" height="330"></canvas>
   </div>
 
@@ -438,15 +438,25 @@
         <td>0.67 &rarr; 0.49</td>
         <td>0.77 &rarr; 0.63</td>
       </tr>
+      <tr>
+        <td><code>PILOT_1916</code><span class="sub-cell">scatter_first &middot; QC PASS</span></td>
+        <td>0.92 &rarr; 1.72</td>
+        <td>0.00 &rarr; 0.67<span class="sub-cell">8.6s &rarr; <span class="hi-err">12.6s</span></span></td>
+        <td>1.30 &rarr; 1.68<span class="sub-cell">SD 1.49 &rarr; 1.96</span></td>
+        <td>-0.55 &rarr; -0.64<span class="sub-cell">-2.03 at near sep</span></td>
+        <td>3.41s / 3.23s<span class="sub-cell">Mid-speed control</span></td>
+        <td>1.84 &rarr; 2.38</td>
+        <td>2.17 &rarr; 2.72</td>
+      </tr>
       <tr style="background:#f8fafc;font-weight:600;">
-        <td>Pooled (N = 4)<span class="sub-cell">2/2 Bal &middot; All QC PASS</span></td>
-        <td>1.22 &rarr; 1.54</td>
-        <td>1.38 &rarr; <span class="hi-err">2.58</span><span class="sub-cell">10.7s &rarr; <span class="hi-err">15.2s</span></span></td>
-        <td>2.84 &rarr; <span class="hi-err">3.31</span><span class="sub-cell">SD 7.07 &rarr; 7.80</span></td>
-        <td>+1.48 &rarr; <span class="hi-err">+2.00</span></td>
-        <td>5.33s / 5.32s</td>
-        <td>1.06 &rarr; <span class="hi-err">1.68</span></td>
-        <td>1.33 &rarr; <span class="hi-err">2.42</span></td>
+        <td>Pooled (N = 5)<span class="sub-cell">3S / 2P &middot; All QC PASS</span></td>
+        <td>1.16 &rarr; 1.58</td>
+        <td>1.10 &rarr; <span class="hi-err">2.20</span><span class="sub-cell">8.6s &rarr; <span class="hi-err">15.0s</span></span></td>
+        <td>2.54 &rarr; <span class="hi-err">2.98</span><span class="sub-cell">SD 6.39 &rarr; 7.09</span></td>
+        <td>+1.07 &rarr; <span class="hi-err">+1.47</span></td>
+        <td>4.81s / 4.79s</td>
+        <td>1.22 &rarr; <span class="hi-err">1.82</span></td>
+        <td>1.52 &rarr; <span class="hi-err">2.46</span></td>
       </tr>
     </tbody>
   </table>
@@ -455,7 +465,7 @@
   <div class="advisor-box">
     <strong>Pilot Data Interpretation &amp; Emerging Hypotheses (Exploratory Synthesis):</strong>
     <ul>
-      <li><strong>Two-Stage Mechanism Seen in N = 4:</strong> Unfair chroma salience first impairs the front-end <code>FilterByColor</code> step (<code>baseline_filter</code> abs error doubled <code>1.38 &rarr; 2.58</code>, RT <code>10.7s &rarr; 15.2s</code>) and inflates continuous curve error &amp; spread (<code>composed_pdf</code> abs error <code>1.06 &rarr; 1.68</code>, SD <code>1.33 &rarr; 2.42</code>, RT <code>5.66s &rarr; 6.23s</code>). On scatterplots, fast scanning (<code>PILOT_7410</code>, ~2.4s) yields large positive pull (mean <code>+7.28</code>), whereas slow deliberate viewing (<code>PILOT_4424</code>, 9.1s) suppresses/reverses directional pull (mean <code>-0.89</code>) via top-down overcompensation while shifting the cost to RT (+2.8s) and counting errors.</li>
+      <li><strong>Two-Stage Mechanism Seen in N = 5:</strong> Unfair chroma salience consistently impairs the front-end <code>FilterByColor</code> step (<code>baseline_filter</code> abs error doubled <code>1.10 &rarr; 2.20</code>, RT <code>8.6s &rarr; 15.0s</code>) and inflates continuous curve error &amp; spread (<code>composed_pdf</code> abs error <code>1.22 &rarr; 1.82</code>, SD <code>1.52 &rarr; 2.46</code>, RT <code>5.13s &rarr; 5.72s</code>). On scatterplots, the fastest scanner (<code>PILOT_7410</code>, ~2.4s) shows large positive pull (mean <code>+7.28</code>), whereas mid-to-slow viewers (<code>PILOT_4424</code> 9.1s, <code>PILOT_1916</code> 3.2s) resist or overcorrect away from the vivid distractor (<code>-0.89</code>, <code>-0.64</code>; especially at close separation <code>-2.03</code>) while still paying accuracy, spread, and filtering RT costs.</li>
       <li><strong>H1 (Speed-Moderated Directional Pull):</strong> Under fast visual scanning (~2–4s), an irrelevant vivid distractor pulls spatial mean estimates toward itself (<code>signed_pull_error &gt; 0</code>); longer deliberate viewing attenuates or reverses this pull (<code>is_unfair &times; log_rt</code> interaction).</li>
       <li><strong>H2 (Accuracy, Variance &amp; Latency Penalty):</strong> Even when deliberate attention neutralizes mean directional pull, Unfair salience systematically increases decoding error (<code>abs_error</code>), prediction spread (<code>&sigma;</code>), and filtering RT across <code>FilterByColor</code> and <code>BisectArea</code>.</li>
       <li><strong>H3 (Insufficiency of Standard Compliance):</strong> Strict iso-luminance (<code>L* &approx; 48</code>), passing WCAG contrast (<code>&ge; 4.8:1</code>), and pairwise discriminability (<code>&Delta;E<sub>00</sub> &ge; 15</code>) are insufficient to protect multi-class visual decoding when chroma salience is unbalanced.</li>
@@ -653,10 +663,10 @@ function dot(ctx,x,y,col,r=4.2){
       { col: "#64748b", text: "Muted Alone" }
     ],
     groups: [
-      { label: "Scatter\n(Chart 5)", a: 2.84, b: 3.31, colA: "#0F77B7", colB: "#D33A07" },
-      { label: "PDF\n(Chart 6)", a: 1.06, b: 1.68, colA: "#0F77B7", colB: "#D33A07" },
-      { label: "1 Color\n(Chart 3)", a: 1.22, b: 1.54, colA: "#0F77B7", colB: "#64748b" },
-      { label: "Counting\n(Dots · Ch 4)", a: 1.38, b: 2.58, colA: "#0F77B7", colB: "#D33A07" }
+      { label: "Scatter\n(Chart 5)", a: 2.54, b: 2.98, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "PDF\n(Chart 6)", a: 1.22, b: 1.82, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "1 Color\n(Chart 3)", a: 1.16, b: 1.58, colA: "#0F77B7", colB: "#64748b" },
+      { label: "Counting\n(Dots · Ch 4)", a: 1.10, b: 2.20, colA: "#0F77B7", colB: "#D33A07" }
     ]
   });
 
@@ -673,10 +683,10 @@ function dot(ctx,x,y,col,r=4.2){
       { col: "#64748b", text: "Muted Alone" }
     ],
     groups: [
-      { label: "Scatter\n(Chart 5)", a: 7.07, b: 7.80, colA: "#0F77B7", colB: "#D33A07" },
-      { label: "PDF\n(Chart 6)", a: 1.33, b: 2.42, colA: "#0F77B7", colB: "#D33A07" },
-      { label: "1 Color\n(Chart 3)", a: 1.42, b: 1.38, colA: "#0F77B7", colB: "#64748b" },
-      { label: "Counting\n(Dots · Ch 4)", a: 1.89, b: 3.29, colA: "#0F77B7", colB: "#D33A07" }
+      { label: "Scatter\n(Chart 5)", a: 6.39, b: 7.09, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "PDF\n(Chart 6)", a: 1.52, b: 2.46, colA: "#0F77B7", colB: "#D33A07" },
+      { label: "1 Color\n(Chart 3)", a: 1.33, b: 1.24, colA: "#0F77B7", colB: "#64748b" },
+      { label: "Counting\n(Dots · Ch 4)", a: 1.70, b: 2.95, colA: "#0F77B7", colB: "#D33A07" }
     ]
   });
 
@@ -691,8 +701,8 @@ function dot(ctx,x,y,col,r=4.2){
       { col: "#D33A07", text: "Unfair" }
     ],
     groups: [
-      { label: "Scatter\n(Chart 5)", a: 1.48, b: 2.00, fmtA: "+1.48", fmtB: "+2.00", colA: "#0F77B7", colB: "#D33A07" },
-      { label: "PDF\n(Chart 6)", a: 0.28, b: 0.26, fmtA: "+0.28", fmtB: "+0.26", colA: "#0F77B7", colB: "#D33A07" }
+      { label: "Scatter\n(Chart 5)", a: 1.07, b: 1.47, fmtA: "+1.07", fmtB: "+1.47", colA: "#0F77B7", colB: "#D33A07" },
+      { label: "PDF\n(Chart 6)", a: 0.31, b: 0.33, fmtA: "+0.31", fmtB: "+0.33", colA: "#0F77B7", colB: "#D33A07" }
     ]
   });
 })();
