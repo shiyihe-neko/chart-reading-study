@@ -102,6 +102,26 @@
       </tr>
       <tr>
         <td>
+          <span class="tag gap">Key Contrast</span><br>
+          <strong>Categorical Scatterplots &amp; Palette Families</strong><br>
+          Tseng et al. (ACM CHI 2023; EuroVis 2024)<br>
+          <a class="ref-link" href="https://arxiv.org/abs/2303.15583" target="_blank" rel="noopener">arXiv:2303.15583 &nearr;</a> · <a class="ref-link" href="https://arxiv.org/abs/2404.03787" target="_blank" rel="noopener">arXiv:2404.03787 &nearr;</a>
+        </td>
+        <td>Measured relative highest-mean judgments across 2–10 classes and 10 popular palettes (sequential, diverging, categorical), finding discriminability and lightness variation improve scalability.</td>
+        <td><strong>How we differ:</strong> They compared whole tool palettes on ordinal comparison ("which class is highest?") in scatterplots only; we hold <code>K = 5</code>, iso-luminance, WCAG, <code>&Delta;E<sub>00</sub></code>, and harmony constant to isolate continuous coordinate pull/spread/RT across <code>FilterByColor</code>, <code>ProjectToAxis</code>, and <code>BisectArea</code>.</td>
+      </tr>
+      <tr>
+        <td>
+          <span class="tag">Linter &amp; Design Tool</span><br>
+          <strong>Color Buddy &amp; PaletteLint</strong><br>
+          McNutt, Stone &amp; Heer (IEEE VIS 2024)<br>
+          <a class="ref-link" href="https://arxiv.org/abs/2407.21285" target="_blank" rel="noopener">arXiv:2407.21285 &nearr;</a>
+        </td>
+        <td>Provides a DSL-based palette linter checking WCAG/APCA contrast, CVD pairs, perceptual uniformity/speed metrics for sequential scales, and avoiding muddy/ugly colors.</td>
+        <td>Motivates translating empirically verified categorical salience thresholds into linter rules alongside aesthetic checks, while separating muddy/low-harmony colors from pure salience imbalance.</td>
+      </tr>
+      <tr>
+        <td>
           <span class="tag">Inference &amp; Naming</span><br>
           <strong>Signal Detection &amp; Color Lineups</strong><br>
           Long &amp; Kay (IEEE BELIV 2024)<br>
@@ -142,6 +162,24 @@
         </td>
         <td>Maps sRGB to human-uniform lightness (<code>L*</code>), chroma (<code>C*</code>), hue (<code>h&deg;</code>), and computes perceptual color difference <code>&Delta;E<sub>00</sub></code>.</td>
         <td>Locks all 10 colors to <code>L* = 47.9–48.1</code>, sets <code>min &Delta;E<sub>00</sub> &ge; 12.0</code> (<code>22.88</code> Fair, <code>15.07</code> Unfair), and tracks raw chroma <code>C*</code> directly alongside heuristic salience <code>S</code>.</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>OKLCH Uniform Space</strong><br>
+          Ottosson (2020) / W3C CSS Color 4<br>
+          <a class="ref-link" href="https://www.w3.org/TR/css-color-4/#ok-lab" target="_blank" rel="noopener">CSS Color 4 Spec &nearr;</a>
+        </td>
+        <td>Perceptually uniform lightness (<code>L</code>), chroma (<code>C</code>), and hue (<code>h</code>) avoiding CIELAB blue/purple hue nonlinearity.</td>
+        <td>Used in <code>src/color_metrics.py</code> to compute heuristic-free objective chroma fairness (<code>F_okC</code> and max/min ratio <code>okR</code>) alongside <code>CIELCh C*</code>.</td>
+      </tr>
+      <tr>
+        <td>
+          <strong>Color Harmony Models</strong><br>
+          Ou &amp; Luo (2006) · Schloss &amp; Palmer (2011)<br>
+          <a class="ref-link" href="https://doi.org/10.1002/col.20208" target="_blank" rel="noopener">DOI: 10.1002/col.20208 &nearr;</a> · <a class="ref-link" href="https://doi.org/10.3758/s13414-010-0027-0" target="_blank" rel="noopener">DOI: 10.3758/s13414-010-0027-0 &nearr;</a>
+        </td>
+        <td>Quantifies two-color harmony from chroma difference, lightness sum/contrast, and hue interaction (<code>CH</code>), plus monotonic hue-similarity preference.</td>
+        <td>Audits experimental and standard palettes to ensure Unfair salience effects are decoupled from low-harmony or dark/muddy aesthetics (implemented in <code>src/audit_harmony_vs_fairness.py</code>).</td>
       </tr>
       <tr>
         <td>
@@ -186,6 +224,111 @@
         </td>
         <td>Hierarchical Student-t regression jointly modeling mean location (<code>&mu;</code>) and spread (<code>&sigma;</code>), plus LOO-CV model comparison.</td>
         <td>Powering our formal analysis script (<code>src/analyze_pilot_brms.R</code>) to estimate directional pull, variance inflation, <code>log_rt</code> moderation, and heavy-tailed robustness.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. Harmony vs. Salience Fairness Audit Benchmark (5-Color Palettes)</h2>
+  <p style="font-size:13.2px;color:#475569;margin-top:-4px;margin-bottom:12px;">Auditing real-world palettes alongside our <code>v2</code> pilot pair and a cleaner <code>L* = 58</code> candidate <code>v3</code> pair shows that <strong>Color Harmony</strong> (<code>Ou &amp; Luo CH</code>, <code>Schloss HueSim</code>) and <strong>Objective Salience Fairness</strong> (<code>F_okC</code>, <code>F_S</code>) are distinct dimensions: standard high-harmony palettes fail WCAG or chroma balance, whereas our <code>v3</code> candidates match Harmony, WCAG, 5/5 namability, and zero muddy colors while cleanly isolating salience unfairness.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>Palette (N = 5 Colors)</th>
+        <th>Salience <code>F_S</code></th>
+        <th>OKLCH <code>F_okC</code> (Ratio)</th>
+        <th>min &Delta;E<sub>00</sub></th>
+        <th>min WCAG</th>
+        <th>Ou &amp; Luo <code>CH</code></th>
+        <th>HueSim</th>
+        <th>Muddy / Names</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Pilot Fair (v2, L* &approx; 48)</strong></td>
+        <td><code>0.996</code></td>
+        <td><code>0.587</code> (2.40&times;)</td>
+        <td>22.88</td>
+        <td>4.80</td>
+        <td>-0.597</td>
+        <td>0.400</td>
+        <td>1 muddy / 4/5</td>
+      </tr>
+      <tr>
+        <td><strong>Pilot Unfair (v2, L* &approx; 48)</strong></td>
+        <td><code>0.382</code></td>
+        <td><code>0.000</code> (4.77&times;)</td>
+        <td>15.07</td>
+        <td>4.80</td>
+        <td>-0.300</td>
+        <td>0.400</td>
+        <td>1 muddy / 5/5</td>
+      </tr>
+      <tr>
+        <td><strong>Okabe-Ito (first 5)</strong></td>
+        <td>0.713</td>
+        <td>0.822 (1.47&times;)</td>
+        <td>21.72</td>
+        <td>1.32 (fail)</td>
+        <td>+0.283</td>
+        <td>0.423</td>
+        <td>0 muddy / 5/5</td>
+      </tr>
+      <tr>
+        <td><strong>Tableau 10 (first 5)</strong></td>
+        <td>0.569</td>
+        <td>0.587 (2.58&times;)</td>
+        <td>22.94</td>
+        <td>2.29 (fail)</td>
+        <td>-0.081</td>
+        <td>0.418</td>
+        <td>0 muddy / 5/5</td>
+      </tr>
+      <tr>
+        <td><strong>ColorBrewer Set2 (5)</strong></td>
+        <td>0.659</td>
+        <td>0.632 (2.53&times;)</td>
+        <td>22.48</td>
+        <td>1.67 (fail)</td>
+        <td>+0.118</td>
+        <td>0.400</td>
+        <td>0 muddy / 5/5</td>
+      </tr>
+      <tr style="background:#f0f9ff;">
+        <td><strong>v3 Fair Candidate (L* &approx; 58)</strong><br>
+          <span style="display:inline-flex;gap:4px;margin-top:4px;">
+            <span title="#5A8ECE" style="width:14px;height:14px;border-radius:3px;background:#5A8ECE;display:inline-block;"></span>
+            <span title="#549A61" style="width:14px;height:14px;border-radius:3px;background:#549A61;display:inline-block;"></span>
+            <span title="#A57BC2" style="width:14px;height:14px;border-radius:3px;background:#A57BC2;display:inline-block;"></span>
+            <span title="#129B9A" style="width:14px;height:14px;border-radius:3px;background:#129B9A;display:inline-block;"></span>
+            <span title="#CB7272" style="width:14px;height:14px;border-radius:3px;background:#CB7272;display:inline-block;"></span>
+          </span>
+        </td>
+        <td><strong><code>0.838</code></strong></td>
+        <td><strong><code>0.964</code> (1.08&times;)</strong></td>
+        <td>19.48</td>
+        <td><strong>3.38</strong></td>
+        <td>-0.221</td>
+        <td>0.414</td>
+        <td><strong>0 muddy / 5/5</strong></td>
+      </tr>
+      <tr style="background:#fff7ed;">
+        <td><strong>v3 Unfair Candidate (L* &approx; 58)</strong><br>
+          <span style="display:inline-flex;gap:4px;margin-top:4px;">
+            <span title="#688DC1" style="width:14px;height:14px;border-radius:3px;background:#688DC1;display:inline-block;"></span>
+            <span title="#63976A" style="width:14px;height:14px;border-radius:3px;background:#63976A;display:inline-block;"></span>
+            <span title="#A07FB6" style="width:14px;height:14px;border-radius:3px;background:#A07FB6;display:inline-block;"></span>
+            <span title="#399998" style="width:14px;height:14px;border-radius:3px;background:#399998;display:inline-block;"></span>
+            <span title="#FE4832" style="width:14px;height:14px;border-radius:3px;background:#FE4832;display:inline-block;"></span>
+          </span>
+        </td>
+        <td><strong><code>0.451</code></strong></td>
+        <td><strong><code>0.420</code> (2.54&times;)</strong></td>
+        <td>17.07</td>
+        <td><strong>3.38</strong></td>
+        <td>-0.211</td>
+        <td>0.413</td>
+        <td><strong>0 muddy / 5/5</strong></td>
       </tr>
     </tbody>
   </table>
