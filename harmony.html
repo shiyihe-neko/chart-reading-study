@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Color Harmony vs. Salience Fairness Audit (EN / 中文)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 20px 56px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", Roboto, Arial, sans-serif;
+    background: #f8fafc; color: #0f172a; line-height: 1.5;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header, .card, table {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+  }
+  header { padding: 20px 24px; margin-bottom: 20px; }
+  h1 { margin: 0 0 6px; font-size: 21px; }
+  .sub { margin: 0; font-size: 14px; color: #475569; }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .nav-left { display: flex; flex-wrap: wrap; gap: 10px; }
+  .btn {
+    text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 6px 12px;
+    border-radius: 8px; background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;
+  }
+  .btn.primary { background: #0f77b7; color: #fff; border-color: #0f77b7; }
+  .lang-switch {
+    display: inline-flex; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .lang-btn {
+    border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: #475569; cursor: pointer;
+  }
+  .lang-btn.active { background: #ffffff; color: #0f77b7; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  /* Bilingual visibility controls */
+  body.mode-en .zh { display: none; }
+  body.mode-zh .en { display: none; }
+  .zh { display: block; color: #334155; font-size: 0.94em; margin-top: 3px; }
+  h1 .zh, h2 .zh { font-size: 0.86em; font-weight: 600; color: #475569; margin-top: 2px; }
+  span.zh { display: inline; margin-top: 0; }
+  body.mode-both span.zh::before { content: " / "; color: #94a3b8; }
+  body.mode-zh span.zh { display: inline; }
+  body.mode-zh span.en { display: none; }
+
+  h2 {
+    margin: 24px 0 12px; font-size: 17px; color: #1e293b;
+    border-left: 4px solid #0f77b7; padding-left: 10px;
+  }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  @media (max-width: 820px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+  .card { padding: 16px 18px; }
+  .card.good { border-color: #93c5fd; background: #f8fbff; }
+  .card.warn { border-color: #fecaca; background: #fffafa; }
+  .kicker { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #0f77b7; margin-bottom: 4px; }
+  .card-title { font-size: 15px; font-weight: 700; margin: 0 0 6px; }
+  .small { font-size: 13px; color: #475569; margin: 0; }
+  table { width: 100%; border-collapse: collapse; overflow: hidden; font-size: 13px; }
+  th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+  th { background: #f1f5f9; font-size: 12px; color: #0f172a; }
+  tr:last-child td { border-bottom: none; }
+  .sw-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .sw-chip {
+    display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px;
+    padding: 3px 7px; border-radius: 6px; background: #fff; border: 1px solid #e2e8f0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .dot { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.12); display: inline-block; }
+  .badge {
+    display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .b-pass { background: #dcfce7; color: #166534; }
+  .b-fail { background: #fee2e2; color: #991b1b; }
+  .b-warn { background: #fef3c7; color: #92400e; }
+  .pal-group { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-top: 10px; }
+  .pal-head { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 700; flex-wrap: wrap; }
+  ul.clean { margin: 10px 0 0 18px; padding: 0; font-size: 13px; color: #0f172a; }
+  ul.clean li { margin-bottom: 8px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f172a; }
+  .bottom-box {
+    margin-top: 18px; background: #eff6ff; border: 1px solid #bfdbfe;
+    border-radius: 12px; padding: 14px 18px; font-size: 13.5px; color: #1e3a8a;
+  }
+</style>
+</head>
+<body class="mode-both">
+<div class="wrap">
+  <header>
+    <h1>
+      <span class="en">Color Harmony vs. Salience Fairness: Audit &amp; Palette Upgrade</span>
+      <span class="zh">色彩和谐度 vs. 显著度公平性：审计结果与新色盘方案</span>
+    </h1>
+    <p class="sub">
+      <span class="en">Checking whether classic color harmony explains our effects, stress-testing standard palettes, and fixing hidden flaws in our <code>v2</code> pilot colors.</span>
+      <span class="zh">核查经典色彩和谐度是否与实验结果混淆，体检常用标准色盘，并修正当前 <code>v2</code> 实验配色的隐藏缺陷。</span>
+    </p>
+    <div class="nav">
+      <div class="nav-left">
+        <a class="btn primary" href="./briefing.html">&larr; <span class="en">Pilot Briefing (N = 5)</span><span class="zh">Pilot 汇报主页</span></a>
+        <a class="btn" href="./proposal.html"><span class="en">Proposal &amp; Review</span><span class="zh">项目 Proposal</span></a>
+        <a class="btn" href="./references.html"><span class="en">References &amp; Benchmark</span><span class="zh">文献与对比表</span></a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language toggle">
+        <button class="lang-btn active" onclick="setMode('both', this)">中英对照</button>
+        <button class="lang-btn" onclick="setMode('en', this)">English</button>
+        <button class="lang-btn" onclick="setMode('zh', this)">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <h2>
+    <span class="en">1. Three New Metrics Added &amp; What Each Checks</span>
+    <span class="zh">1. 新实现的 3 个指标及各自作用</span>
+  </h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="kicker">1. Objective Fairness / 客观公平性</div>
+      <div class="card-title">
+        <span class="en">Pure Chroma Balance (<code>OKLCH C</code>)</span>
+        <span class="zh">纯彩度均衡度（不带暖色权重）</span>
+      </div>
+      <p class="small">
+        <span class="en">Measures chroma equality (<code>F_okC</code> and max/min ratio <code>okR</code>) in W3C <code>OKLCH</code> without our custom formula weights.</span>
+        <span class="zh">用国际标准 <code>OKLCH</code> 空间直接算 5 色纯彩度是否均匀（<code>F_okC</code> 与极差倍数 <code>okR</code>），验证公平性不依赖手写权重。</span>
+      </p>
+    </div>
+    <div class="card">
+      <div class="kicker">2. Color Harmony / 色彩和谐度</div>
+      <div class="card-title">
+        <span class="en">Ou &amp; Luo (2006) + Schloss (2011)</span>
+        <span class="zh">双色和谐模型 + 色相相似度</span>
+      </div>
+      <p class="small">
+        <span class="en">Scores visual cohesion across lightness, chroma gap, and hue alignment (<code>OuCH</code>, <code>HueSim</code>)&mdash;separating "ugly" from "unfair."</span>
+        <span class="zh">给配色“好不好看、搭不搭”打客观美学分（<code>OuCH</code>、<code>HueSim</code>），回应导师建议，把“不和谐”与“不公平”区分开。</span>
+      </p>
+    </div>
+    <div class="card">
+      <div class="kicker">3. Aesthetic Hygiene / 浑浊色检查</div>
+      <div class="card-title">
+        <span class="en">Muddy Color Screen (Color Buddy)</span>
+        <span class="zh">暗浊泥泞色扫描</span>
+      </div>
+      <p class="small">
+        <span class="en">Flags dark, low-chroma olive/brown colors (<code>L* &lt; 56</code>, <code>35&deg;&ndash;130&deg;</code> hue, <code>C* &lt; 35</code>) that look murky.</span>
+        <span class="zh">抓出偏暗发灰的橄榄绿和泥棕色（<code>L* &lt; 56</code>、色相 <code>35&deg;&ndash;130&deg;</code>、<code>C* &lt; 35</code>），避免颜色显得脏浊。</span>
+      </p>
+    </div>
+  </div>
+
+  <h2>
+    <span class="en">2. Standard Palette Stress-Test: Harmony &ne; Fairness or Accessibility</span>
+    <span class="zh">2. 常用标准色盘弱点体检：和谐度高 &ne; 公平或无障碍达标</span>
+  </h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:31%;">Tested Palette (5 Colors) / 测试色盘</th>
+        <th style="width:12%;">Harmony<br><code>OuCH</code></th>
+        <th style="width:15%;">Chroma Fairness<br><code>F_okC</code> (Ratio)</th>
+        <th style="width:13%;">Min Contrast<br><code>WCAG</code></th>
+        <th style="width:29%;">Weakness Found / 测出的弱点</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Okabe-Ito (first 5)</strong>
+          <div class="sw-row">
+            <span class="sw-chip"><span class="dot" style="background:#E69F00"></span>#E69F00</span>
+            <span class="sw-chip"><span class="dot" style="background:#56B4E9"></span>#56B4E9</span>
+            <span class="sw-chip"><span class="dot" style="background:#009E73"></span>#009E73</span>
+            <span class="sw-chip"><span class="dot" style="background:#F0E442"></span>#F0E442</span>
+            <span class="sw-chip"><span class="dot" style="background:#0072B2"></span>#0072B2</span>
+          </div>
+        </td>
+        <td><span class="badge b-pass">+0.283 (Best)</span></td>
+        <td>0.822 (1.47&times;)</td>
+        <td><span class="badge b-fail">1.32 (Fail)</span></td>
+        <td>
+          <span class="en">Highest harmony &amp; balanced chroma, but bright yellow washes out on white (<code>1.32</code>; without yellow, still <code>2.25</code>).</span>
+          <span class="zh">和谐度全场最高、彩度也均匀，但明黄白底对比度仅 <code>1.32</code>（去掉黄色也只有 <code>2.25</code>，均低于 <code>3.0</code>）。</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>ColorBrewer Set2 (5)</strong>
+          <div class="sw-row">
+            <span class="sw-chip"><span class="dot" style="background:#66C2A5"></span>#66C2A5</span>
+            <span class="sw-chip"><span class="dot" style="background:#FC8D62"></span>#FC8D62</span>
+            <span class="sw-chip"><span class="dot" style="background:#8DA0CB"></span>#8DA0CB</span>
+            <span class="sw-chip"><span class="dot" style="background:#E78AC3"></span>#E78AC3</span>
+            <span class="sw-chip"><span class="dot" style="background:#A6D854"></span>#A6D854</span>
+          </div>
+        </td>
+        <td><span class="badge b-pass">+0.118 (High)</span></td>
+        <td><span class="badge b-warn">0.632 (2.53&times;)</span></td>
+        <td><span class="badge b-fail">1.67 (Fail)</span></td>
+        <td>
+          <span class="en">Soft and harmonious, yet fails WCAG contrast (<code>1.67</code>) and has a <strong>2.53&times;</strong> chroma gap.</span>
+          <span class="zh">粉嫩协调、和谐分高，但白底看不清（<code>WCAG 1.67</code>），且纯彩度依然差了 <strong>2.53 倍</strong>。</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Tableau 10 (first 5)</strong>
+          <div class="sw-row">
+            <span class="sw-chip"><span class="dot" style="background:#4E79A7"></span>#4E79A7</span>
+            <span class="sw-chip"><span class="dot" style="background:#F28E2B"></span>#F28E2B</span>
+            <span class="sw-chip"><span class="dot" style="background:#E15759"></span>#E15759</span>
+            <span class="sw-chip"><span class="dot" style="background:#76B7B2"></span>#76B7B2</span>
+            <span class="sw-chip"><span class="dot" style="background:#59A14F"></span>#59A14F</span>
+          </div>
+        </td>
+        <td>-0.081</td>
+        <td><span class="badge b-warn">0.587 (2.58&times;)</span></td>
+        <td><span class="badge b-fail">2.29 (Fail)</span></td>
+        <td>
+          <span class="en">Vivid orange/red stand out <strong>2.58&times;</strong> more than muted teal/blue; also below <code>WCAG 3.0</code>.</span>
+          <span class="zh">亮橙红比灰蓝绿突出 <strong>2.58 倍</strong>（<code>F_okC = 0.587</code>），同时白底最低 <code>WCAG</code> 仅 <code>2.29</code> 不及格。</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>
+    <span class="en">3. Current Colors (<code>L* &approx; 48</code>) vs. Clean <code>v3</code> Replacement (<code>L* &approx; 58</code>)</span>
+    <span class="zh">3. 原用实验色盘（<code>L* &approx; 48</code>）发现的问题 vs. 新版 <code>v3</code> 方案（<code>L* &approx; 58</code>）</span>
+  </h2>
+  <div class="grid-2">
+    <div class="card warn">
+      <div class="kicker" style="color:#991b1b;">Current Pilot Colors / 原用 Pilot 配色（查出 3 处隐患）</div>
+      <div class="pal-group">
+        <div class="pal-head"><span>Current Fair (<code>F_S = 0.996</code>)</span><span class="badge b-warn">F_okC = 0.587 (2.40&times;)</span></div>
+        <div class="sw-row">
+          <span class="sw-chip"><span class="dot" style="background:#0F77B7"></span>#0F77B7</span>
+          <span class="sw-chip"><span class="dot" style="background:#21824E"></span>#21824E</span>
+          <span class="sw-chip"><span class="dot" style="background:#7F65AD"></span>#7F65AD</span>
+          <span class="sw-chip"><span class="dot" style="background:#807148"></span>#807148</span>
+          <span class="sw-chip"><span class="dot" style="background:#916767"></span>#916767</span>
+        </div>
+      </div>
+      <div class="pal-group">
+        <div class="pal-head"><span>Current Unfair (<code>F_S = 0.382</code>)</span><span class="badge b-fail">F_okC = 0.000 (4.77&times;)</span></div>
+        <div class="sw-row">
+          <span class="sw-chip"><span class="dot" style="background:#62738D"></span>#62738D</span>
+          <span class="sw-chip"><span class="dot" style="background:#6E755A"></span>#6E755A</span>
+          <span class="sw-chip"><span class="dot" style="background:#836A80"></span>#836A80</span>
+          <span class="sw-chip"><span class="dot" style="background:#4D7A78"></span>#4D7A78</span>
+          <span class="sw-chip"><span class="dot" style="background:#D33A07"></span>#D33A07</span>
+        </div>
+      </div>
+      <ul class="clean">
+        <li>
+          <span class="en"><strong>1 muddy color each:</strong> Locking <code>L* = 48</code> forced dark olive/brown tones (<code>#807148</code>, <code>#6E755A</code>).</span>
+          <span class="zh"><strong>各带 1 个暗浊泥色：</strong>硬锁 <code>L* = 48</code> 整体偏暗，逼出了 <code>#807148</code> 和 <code>#6E755A</code> 两个泥色。</span>
+        </li>
+        <li>
+          <span class="en"><strong>Unfair harmony &amp; chroma surprise:</strong> Crushing warm Fair hues made Current Fair <strong>2.40&times; unequal</strong> in OKLCH chroma and <em>less</em> harmonious (<code>-0.597</code> vs. <code>-0.300</code>).</span>
+          <span class="zh"><strong>旧 Fair 自己其实不公平：</strong>用暖色扣分公式硬配平后，旧 Fair 的客观彩度反而差 <strong>2.40 倍</strong>，和谐分（<code>-0.597</code>）也比旧 Unfair（<code>-0.300</code>）更低。</span>
+        </li>
+        <li>
+          <span class="en"><strong>Confounding gaps:</strong> Fair had a <code>4/5</code> name collision (two Browns) and larger <code>min &Delta;E<sub>00</sub></code> (<code>22.88</code> vs. <code>15.07</code>).</span>
+          <span class="zh"><strong>额外混淆因素：</strong>旧 Fair 有两个色都叫 <code>Brown</code>（<code>4/5</code> 重名），且最小色差不齐（<code>22.88</code> vs <code>15.07</code>）。</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="card good">
+      <div class="kicker" style="color:#166534;">Recommended Clean v3 Pair / 推荐新版 v3 配色（已排雷）</div>
+      <div class="pal-group">
+        <div class="pal-head"><span>v3 Fair (<code>F_S = 0.838</code>)</span><span class="badge b-pass">F_okC = 0.964 (1.08&times;)</span></div>
+        <div class="sw-row">
+          <span class="sw-chip"><span class="dot" style="background:#5A8ECE"></span>#5A8ECE</span>
+          <span class="sw-chip"><span class="dot" style="background:#549A61"></span>#549A61</span>
+          <span class="sw-chip"><span class="dot" style="background:#A57BC2"></span>#A57BC2</span>
+          <span class="sw-chip"><span class="dot" style="background:#129B9A"></span>#129B9A</span>
+          <span class="sw-chip"><span class="dot" style="background:#CB7272"></span>#CB7272</span>
+        </div>
+      </div>
+      <div class="pal-group">
+        <div class="pal-head"><span>v3 Unfair (<code>F_S = 0.451</code>)</span><span class="badge b-fail">F_okC = 0.420 (2.54&times;)</span></div>
+        <div class="sw-row">
+          <span class="sw-chip"><span class="dot" style="background:#688DC1"></span>#688DC1</span>
+          <span class="sw-chip"><span class="dot" style="background:#63976A"></span>#63976A</span>
+          <span class="sw-chip"><span class="dot" style="background:#A07FB6"></span>#A07FB6</span>
+          <span class="sw-chip"><span class="dot" style="background:#399998"></span>#399998</span>
+          <span class="sw-chip"><span class="dot" style="background:#FE4832"></span>#FE4832</span>
+        </div>
+      </div>
+      <ul class="clean">
+        <li>
+          <span class="en"><strong>Zero muddy colors &amp; clean contrast:</strong> Raising to <code>L* = 58</code> removes murky hues while keeping equal <code>WCAG = 3.38</code> (&ge; 3.0) and <code>5/5</code> unique color names.</span>
+          <span class="zh"><strong>0 泥色、对比度与命名全达标：</strong>抬高到 <code>L* = 58</code> 彻底去掉暗浊色，白底对比度同为 <code>3.38</code>（<code>&ge; 3.0</code>），两组均 <code>5/5</code> 不重名。</span>
+        </li>
+        <li>
+          <span class="en"><strong>Matched Harmony &amp; Discriminability:</strong> Nearly identical <code>Ou &amp; Luo CH</code> (<code>-0.221</code> vs. <code>-0.211</code>), <code>HueSim</code> (<code>0.414</code> vs. <code>0.413</code>), and close <code>min &Delta;E<sub>00</sub></code> (<code>19.48</code> vs. <code>17.07</code>).</span>
+          <span class="zh"><strong>拉平和谐度与色差：</strong><code>Ou &amp; Luo</code> 和谐度（<code>-0.221</code> vs <code>-0.211</code>）、<code>HueSim</code>（<code>0.414</code> vs <code>0.413</code>）几乎对齐，最小色差拉近到 <code>19.48</code> vs <code>17.07</code>。</span>
+        </li>
+        <li>
+          <span class="en"><strong>Only Salience Fairness differs:</strong> Clean <code>OKLCH</code> chroma balance (<code>1.08&times;</code> vs. <code>2.54&times;</code>) and <code>F_S</code> (<code>0.838</code> vs. <code>0.451</code>).</span>
+          <span class="zh"><strong>只保留单一显著度变量：</strong><code>OKLCH</code> 彩度公平性拉开 <code>1.08&times;</code> vs <code>2.54&times;</code>（<code>F_okC = 0.964</code> vs <code>0.420</code>），<code>F_S</code> 为 <code>0.838</code> vs <code>0.451</code>。</span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="bottom-box">
+    <span class="en"><strong>Bottom Line for Jan 8 Advisor Discussion:</strong> (1) Standard high-harmony palettes fail either WCAG contrast or chroma fairness. (2) Adopting the cleaner <code>L* = 58</code> <code>v3</code> pair eliminates muddy colors, naming collisions, and <code>&Delta;E<sub>00</sub></code> confounds so only salience balance varies.</span>
+    <span class="zh"><strong>1 月 8 日开会汇报结论：</strong>（1）行业常见高和谐色盘依然在白底 <code>WCAG</code> 或彩度公平性上有短板，传统和谐度不能替代公平性；（2）后续正式研究建议采用更干净明亮的 <code>L* = 58</code> <code>v3</code> 配对色盘，彻底堵住“暗浊泥色、命名撞车、最小色差不等、和谐度不一致”等所有混淆漏洞。</span>
+  </div>
+</div>
+
+<script>
+function setMode(mode, btn) {
+  document.body.className = "mode-" + mode;
+  document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+</script>
+</body>
+</html>

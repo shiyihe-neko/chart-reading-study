@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project 1 Proposal &amp; Work Review (EN / 中文)</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 26px 20px 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", Roboto, Arial, sans-serif;
+    background: #f8fafc; color: #0f172a; line-height: 1.55;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  header, .card, table {
+    background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.03);
+  }
+  header { padding: 20px 24px; margin-bottom: 20px; }
+  h1 { margin: 0 0 6px; font-size: 21px; }
+  .sub { margin: 0; font-size: 14px; color: #475569; }
+  .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; }
+  .nav-left { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn {
+    text-decoration: none; font-size: 12.5px; font-weight: 600; padding: 6px 12px;
+    border-radius: 8px; background: #f1f5f9; color: #1e293b; border: 1px solid #cbd5e1;
+  }
+  .btn.active { background: #0f77b7; color: #fff; border-color: #0f77b7; }
+  .lang-switch {
+    display: inline-flex; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .lang-btn {
+    border: none; background: transparent; padding: 5px 10px; border-radius: 6px;
+    font-size: 12px; font-weight: 600; color: #475569; cursor: pointer;
+  }
+  .lang-btn.active { background: #ffffff; color: #0f77b7; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+
+  body.mode-en .zh { display: none; }
+  body.mode-zh .en { display: none; }
+  .zh { display: block; color: #334155; font-size: 0.94em; margin-top: 3px; }
+  span.zh { display: inline; margin-top: 0; }
+  body.mode-both span.zh::before { content: " / "; color: #94a3b8; }
+  body.mode-zh span.zh { display: inline; }
+  body.mode-zh span.en { display: none; }
+
+  h2 {
+    margin: 26px 0 12px; font-size: 17px; color: #1e293b;
+    border-left: 4px solid #0f77b7; padding-left: 10px;
+  }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  @media (max-width: 900px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 720px) { .grid-4, .grid-2 { grid-template-columns: 1fr; } }
+  .card { padding: 15px 17px; }
+  .kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #0f77b7; margin-bottom: 4px; }
+  .big-num { font-size: 20px; font-weight: 700; color: #0f172a; margin: 2px 0 4px; }
+  .small { font-size: 12.8px; color: #475569; margin: 0; }
+  table { width: 100%; border-collapse: collapse; overflow: hidden; font-size: 13px; margin-bottom: 16px; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  th { background: #f1f5f9; font-size: 12px; color: #0f172a; }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; background: #f1f5f9; padding: 1px 5px; border-radius: 4px; color: #0f172a; }
+  .badge { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; }
+  .b-done { background: #dcfce7; color: #166534; }
+  .b-next { background: #eff6ff; color: #1d4ed8; }
+  .b-open { background: #fef3c7; color: #92400e; }
+  .hi-red { color: #b91c1c; font-weight: 700; }
+  .sw-row { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+  .dot { width: 13px; height: 13px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.12); display: inline-block; }
+  .callout {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px;
+    padding: 15px 18px; font-size: 13.2px; color: #1e3a8a; margin-top: 10px;
+  }
+  ul.clean { margin: 8px 0 0 18px; padding: 0; font-size: 13px; }
+  ul.clean li { margin-bottom: 6px; }
+</style>
+</head>
+<body class="mode-both">
+<div class="wrap">
+  <header>
+    <h1>
+      <span class="en">Project 1 Proposal &amp; Progress Review: Categorical Color Salience Fairness</span>
+      <span class="zh">Project 1 研究方案与阶段工作审阅（分类色彩显著度公平性）</span>
+    </h1>
+    <p class="sub">
+      <span class="en">Research framing, empirical numbers collected so far (N = 5 real participants, 320 trials), harmony/fairness palette upgrade, and the planned N = 60 full-paper protocol.</span>
+      <span class="zh">完整呈现立项逻辑、至今已产出的全部真实量化数据（<code>N = 5</code> 人共 <code>320</code> 条试次）、<code>Harmony vs. Fairness</code> 排雷结果，以及后续 <code>N = 60</code> 正式实验计划。</span>
+    </p>
+    <div class="nav">
+      <div class="nav-left">
+        <a class="btn" href="./briefing.html"><span class="en">Pilot Briefing (N = 5)</span><span class="zh">Pilot 图表汇报</span></a>
+        <a class="btn active" href="./proposal.html"><span class="en">Proposal &amp; Review</span><span class="zh">项目 Proposal</span></a>
+        <a class="btn" href="./harmony.html"><span class="en">Harmony Audit</span><span class="zh">和谐度对比</span></a>
+        <a class="btn" href="./references.html"><span class="en">References</span><span class="zh">文献对照</span></a>
+        <a class="btn" href="https://shiyihe-neko.github.io/chart-reading-study/" target="_blank" rel="noopener"><span class="en">Live Study &nearr;</span><span class="zh">线上实验页 &nearr;</span></a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language toggle">
+        <button class="lang-btn active" onclick="setMode('both', this)">中英对照</button>
+        <button class="lang-btn" onclick="setMode('en', this)">English</button>
+        <button class="lang-btn" onclick="setMode('zh', this)">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <h2>
+    <span class="en">1. Proposal Core: Research Question &amp; Gap Over Prior Work</span>
+    <span class="zh">1. Proposal 核心定位：研究问题与前人文献差异</span>
+  </h2>
+  <div class="grid-2">
+    <div class="card">
+      <div class="kicker">Core Question / 核心研究问题</div>
+      <p class="small">
+        <span class="en">When a 5-class palette already satisfies equal lightness, <code>WCAG &ge; 3.0:1</code> contrast, pairwise <code>&Delta;E<sub>00</sub> &ge; 12</code>, and color harmony, does <strong>unfair chroma salience</strong> (one vivid category dominating peers) still leak past <code>FilterByColor</code> to bias, inflate spread (<code>&sigma;</code>), or slow down visual decoding (<code>ProjectToAxis</code>, <code>BisectArea</code>)?</span>
+        <span class="zh">当一组 5 类配色已经满足等明度、<code>WCAG &ge; 3.0:1</code> 对比度、可区分度 <code>&Delta;E<sub>00</sub> &ge; 12</code> 甚至色彩和谐度时，仅仅由<strong>个别类别过于抢眼（显著度不公平）</strong>导致的视觉不平衡，是否依然会穿透按颜色筛选步骤，拉偏均值、放大判断方差（<code>&sigma;</code>）并拖慢读图耗时？</span>
+      </p>
+      <ul class="clean">
+        <li>
+          <span class="en"><strong>H1 (Speed-Moderated Pull):</strong> Vivid distractors pull spatial estimates during fast glances (2–4s); slower reading suppresses or reverses pull via overcompensation.</span>
+          <span class="zh"><strong>H1（速度调节的吸偏效应）：</strong>快速扫视（2–4 秒）下干扰色会把空间均值估计往自己那边吸偏；看得慢时会靠刻意控制抵消或反向矫枉过正。</span>
+        </li>
+        <li>
+          <span class="en"><strong>H2 (Accuracy, Spread &amp; RT Penalty):</strong> Even when mean pull is suppressed, unfair salience worsens <code>FilterByColor</code> dot counting, error spread (<code>SD</code>), and latency.</span>
+          <span class="zh"><strong>H2（精度、稳定性与耗时代价）：</strong>就算慢看把方向拉偏压住，不公平色盘依然会稳定抬高数点错误、误差离散度（<code>SD</code>）和作答时间。</span>
+        </li>
+        <li>
+          <span class="en"><strong>H3 (Model Extension):</strong> Adding salience fairness (<code>F</code> / chroma ratio) + viewing speed (<code>log_rt</code>) extends Long et al.'s geometric decoding equations.</span>
+          <span class="zh"><strong>H3（编解码公式扩展）：</strong>把公平性（<code>F</code> / 彩度差）与阅读速度（<code>log_rt</code>）补进 Long et al. 的纯视角解码模型，实现跨色盘误差预测。</span>
+        </li>
+      </ul>
+    </div>
+    <div class="card">
+      <div class="kicker">Clear Differentiation / 与最相近论文的精确分工</div>
+      <ul class="clean" style="margin-top:4px;">
+        <li>
+          <span class="en"><strong>Long et al. (VIS 2026):</strong> Modeled spatial operators (<code>ProjectToAxis</code>, <code>BisectArea</code>) in visual angle; explicitly left color decoding for future work. <em>We prepend <code>FilterByColor</code> and test color-salience limits.</em></span>
+          <span class="zh"><strong>Long et al. (VIS 2026)：</strong>用视角建模几何空间算子，明确把色彩留为未来工作；<em>我们在前端加入 <code>FilterByColor</code> 检验显著度失衡如何破坏算子独立性。</em></span>
+        </li>
+        <li>
+          <span class="en"><strong>Tseng et al. (CHI 2023; EuroVis 2024):</strong> Compared real tool palettes on binary "which class is highest?" across 2–10 scatterplot classes. <em>We keep <code>K=5</code>, control <code>L*</code>/<code>WCAG</code>/<code>&Delta;E</code>/Harmony, and measure continuous bias, spread <code>SD</code>, counting, and <code>BisectArea</code>.</em></span>
+          <span class="zh"><strong>Tseng et al. (CHI 2023; EuroVis 2024)：</strong>测 2–10 类现成色盘下“哪一组均值最高”的比较判断；<em>我们固定 <code>K=5</code> 并剥离明度/色差/和谐度混淆，测连续拉偏、波动方差和跨图表泛化。</em></span>
+        </li>
+        <li>
+          <span class="en"><strong>Hong et al. (TVCG 2021):</strong> Lightness/size weighted average inside a single class. <em>We lock lightness/size equal and test ignoring an irrelevant distractor category.</em></span>
+          <span class="zh"><strong>Hong et al. (TVCG 2021)：</strong>单类散点内靠明度/大小权重产生的偏置；<em>我们锁死等明度与等圆点大小，专门测“按指令忽略的无关干扰类别”。</em></span>
+        </li>
+        <li>
+          <span class="en"><strong>McNutt et al. (Color Buddy, VIS 2024):</strong> Lints contrast, CVD, sequential uniformity, and muddy colors. <em>Provides the practical linter gap our categorical threshold can plug into.</em></span>
+          <span class="zh"><strong>McNutt et al. (Color Buddy, VIS 2024)：</strong>检查对比度、色盲、连续色阶均匀度与泥色；<em>我们补齐分类色盘尚缺的“解码公平性阈值”规则。</em></span>
+        </li>
+      </ul>
+    </div>
+  </div>
+
+  <h2>
+    <span class="en">2. Empirical Pilot Data Summary So Far (N = 5 Real Participants, 320 Trials)</span>
+    <span class="zh">2. 至今已收集的真实预实验核心数据（<code>N = 5</code> 人，共 <code>320</code> 条记录）</span>
+  </h2>
+  <div class="grid-4">
+    <div class="card">
+      <div class="kicker">Filter Cost (Dots) / 数点过滤</div>
+      <div class="big-num">1.10 &rarr; 2.20 Dots</div>
+      <p class="small">
+        <span class="en">Exact <strong>2.0&times; error</strong> &amp; median RT <code>8.59s &rarr; 14.98s</code> (<code>+6.39s</code>); clean subset (N=3): <code>0.67 &rarr; 1.56</code>.</span>
+        <span class="zh">错误整整翻倍（<code>2.0&times;</code>），耗时增加 <code>+6.39s</code>（<code>8.59s &rarr; 14.98s</code>）；最新 3 人子集 <code>0.67 &rarr; 1.56</code>。</span>
+      </p>
+    </div>
+    <div class="card">
+      <div class="kicker">PDF Error &amp; SD / 曲线平分</div>
+      <div class="big-num">1.22 &rarr; 1.82 Err</div>
+      <p class="small">
+        <span class="en">Abs error <strong>+49%</strong>, spread SD <code>1.52 &rarr; 2.46</code> (<strong>1.62&times;</strong>), RT <code>5.13s &rarr; 5.72s</code>.</span>
+        <span class="zh">绝对误差涨 <strong>49%</strong>，波动标准差放大 <strong>1.62 倍</strong>（<code>1.52 &rarr; 2.46</code>），耗时 <code>5.13s &rarr; 5.72s</code>。</span>
+      </p>
+    </div>
+    <div class="card">
+      <div class="kicker">Scatter Pull / 散点拉偏与误差</div>
+      <div class="big-num">2.54 &rarr; 2.98 Err</div>
+      <p class="small">
+        <span class="en">Pooled pull <code>+1.07 &rarr; +1.47</code> (fast <code>2.4s</code> reader: <code>+7.28</code>); deliberate viewers (<code>3.2–9.1s</code>): <code>-0.64</code> to <code>-0.89</code>.</span>
+        <span class="zh">总体误差 <code>2.54 &rarr; 2.98</code>、拉偏 <code>+1.07 &rarr; +1.47</code>；极快者 <code>+7.28</code>，中慢速者会主动避让呈负值。</span>
+      </p>
+    </div>
+    <div class="card">
+      <div class="kicker">Outlier Elimination / 极值控制</div>
+      <div class="big-num">3/24 &rarr; 0/72</div>
+      <p class="small">
+        <span class="en">After widening Fair min <code>&Delta;E<sub>00</sub></code> (<code>17.15 &rarr; 22.88</code>) + <code>5.6px</code> dots, cluster confusions dropped to <strong>0 / 72</strong>.</span>
+        <span class="zh">优化配色最小色差并加粗散点加白边后，极端找错簇异常值从 <code>3/24</code> 彻底归零为 <strong><code>0 / 72</code></strong>。</span>
+      </p>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Task (Trial Count in N=5) / 任务与试次数</th>
+        <th>Metric / 指标</th>
+        <th>Fair (Pooled N=5)</th>
+        <th>Unfair (Pooled N=5)</th>
+        <th>Delta / Diff</th>
+        <th>Clean N=3 Subset (Latest Build)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>1-Color Check</strong><br><code>baseline_single</code> (10 Fair / 15 Muted)</td>
+        <td>Abs Error (0–100)<br>Spread SD / Med RT</td>
+        <td>1.16<br>SD 1.33 · 5.55s</td>
+        <td>1.58 (Muted)<br>SD 1.24 · 5.86s</td>
+        <td>+0.42 Err<br>+0.31s</td>
+        <td>1.30 &rarr; 1.35 Err<br>SD 1.42 &rarr; 0.97</td>
+      </tr>
+      <tr>
+        <td><strong>5-Color Counting</strong><br><code>baseline_filter</code> (10 Fair / 15 Unfair)</td>
+        <td>Miscounted Dots<br>Spread SD / Med RT</td>
+        <td>1.10<br>SD 1.70 · 8.59s</td>
+        <td><span class="hi-red">2.20</span><br>SD <span class="hi-red">2.95</span> · <span class="hi-red">14.98s</span></td>
+        <td><span class="hi-red">2.00&times; Err</span><br><span class="hi-red">+6.39s RT</span></td>
+        <td>0.67 &rarr; <span class="hi-red">1.56</span> (2.33&times;)<br>8.59s &rarr; <span class="hi-red">15.32s</span></td>
+      </tr>
+      <tr>
+        <td><strong>Scatter Mean</strong><br><code>composed_scatter</code> (60 Fair / 60 Unfair)</td>
+        <td>Abs Err / Mean Pull<br>Pull SD / Med RT</td>
+        <td>2.54 / +1.07<br>SD 6.39 · 4.81s</td>
+        <td><span class="hi-red">2.98</span> / <span class="hi-red">+1.47</span><br>SD <span class="hi-red">7.09</span> · 4.79s</td>
+        <td>+0.44 Err / +0.40 Pull<br>+0.70 SD</td>
+        <td>1.04 &rarr; 1.24 Err (+19%)<br>Pull +0.12 &rarr; -0.44 · SD 1.29 &rarr; 1.56</td>
+      </tr>
+      <tr>
+        <td><strong>PDF Area Split</strong><br><code>composed_pdf</code> (60 Fair / 60 Unfair)</td>
+        <td>Abs Err / Mean Pull<br>Pull SD / Med RT</td>
+        <td>1.22 / +0.31<br>SD 1.52 · 5.13s</td>
+        <td><span class="hi-red">1.82</span> / +0.33<br>SD <span class="hi-red">2.46</span> · <span class="hi-red">5.72s</span></td>
+        <td><span class="hi-red">+49% Err · 1.62&times; SD</span><br>+0.59s RT</td>
+        <td>0.97 &rarr; 1.20 Err (+24%)<br>SD 1.33 &rarr; 1.74 (+31%)</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>
+    <span class="en">3. Palette Audit &amp; Clean Upgrade Data (<code>L* = 48</code> &rarr; <code>L* = 58</code>)</span>
+    <span class="zh">3. 配色审计与升级数据对照（为什么推荐从 <code>L* = 48</code> 升至 <code>L* = 58</code>）</span>
+  </h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Palette Pair</th>
+        <th>Swatches</th>
+        <th><code>F_S</code></th>
+        <th><code>OKLCH F_okC</code> (Ratio)</th>
+        <th><code>min &Delta;E<sub>00</sub></code></th>
+        <th><code>WCAG</code></th>
+        <th><code>Ou &amp; Luo CH</code></th>
+        <th>Muddy / Names</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Current Pilot Fair</td>
+        <td><div class="sw-row"><span class="dot" style="background:#0F77B7"></span><span class="dot" style="background:#21824E"></span><span class="dot" style="background:#7F65AD"></span><span class="dot" style="background:#807148"></span><span class="dot" style="background:#916767"></span></div></td>
+        <td>0.996</td>
+        <td>0.587 (2.40&times;)</td>
+        <td>22.88</td>
+        <td>4.80</td>
+        <td>-0.597</td>
+        <td>1 muddy / 4/5</td>
+      </tr>
+      <tr>
+        <td>Current Pilot Unfair</td>
+        <td><div class="sw-row"><span class="dot" style="background:#62738D"></span><span class="dot" style="background:#6E755A"></span><span class="dot" style="background:#836A80"></span><span class="dot" style="background:#4D7A78"></span><span class="dot" style="background:#D33A07"></span></div></td>
+        <td>0.382</td>
+        <td>0.000 (4.77&times;)</td>
+        <td>15.07</td>
+        <td>4.80</td>
+        <td>-0.300</td>
+        <td>1 muddy / 5/5</td>
+      </tr>
+      <tr style="background:#f0f9ff;">
+        <td><strong>Proposed Fair (L*=58)</strong></td>
+        <td><div class="sw-row"><span class="dot" style="background:#5A8ECE"></span><span class="dot" style="background:#549A61"></span><span class="dot" style="background:#A57BC2"></span><span class="dot" style="background:#129B9A"></span><span class="dot" style="background:#CB7272"></span></div></td>
+        <td><strong>0.838</strong></td>
+        <td><strong>0.964 (1.08&times;)</strong></td>
+        <td>19.48</td>
+        <td><strong>3.38</strong></td>
+        <td>-0.221</td>
+        <td><strong>0 muddy / 5/5</strong></td>
+      </tr>
+      <tr style="background:#fff7ed;">
+        <td><strong>Proposed Unfair (L*=58)</strong></td>
+        <td><div class="sw-row"><span class="dot" style="background:#688DC1"></span><span class="dot" style="background:#63976A"></span><span class="dot" style="background:#A07FB6"></span><span class="dot" style="background:#399998"></span><span class="dot" style="background:#FE4832"></span></div></td>
+        <td><strong>0.451</strong></td>
+        <td><strong>0.420 (2.54&times;)</strong></td>
+        <td>17.07</td>
+        <td><strong>3.38</strong></td>
+        <td>-0.211</td>
+        <td><strong>0 muddy / 5/5</strong></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>
+    <span class="en">4. Work Inventory &amp; Roadmap to Formal Study (N = 60)</span>
+    <span class="zh">4. 目前工作清单与下一步正式实验路线（<code>N = 60</code>）</span>
+  </h2>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26%;">Component / 模块</th>
+        <th style="width:14%;">Status / 状态</th>
+        <th style="width:60%;">Exact Details / 具体内容与下一步决策</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Metrics &amp; Harmony Engine</strong><br><code>src/color_metrics.py</code><br><code>src/audit_harmony_vs_fairness.py</code></td>
+        <td><span class="badge b-done">Done / 已完成</span></td>
+        <td>
+          <span class="en">Implements CIELCh, CIEDE2000, WCAG, Machado CVD, Salience <code>S</code>/<code>F</code>, Namability, OKLCH pure chroma fairness, Ou &amp; Luo (2006), Schloss &amp; Palmer (2011), and muddy check across 10 palettes.</span>
+          <span class="zh">完整实现色差、对比度、色盲、命名、显著度、<code>OKLCH</code> 纯彩度公平、<code>Ou &amp; Luo</code> 与 <code>Schloss</code> 和谐度及泥色检查，并跑通 10 套色盘体检。</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Online Pilot Instrument</strong><br><code>src/pilot_experiment.html</code><br><code>N = 5</code> archived CSVs</td>
+        <td><span class="badge b-done">Done / 已上线</span></td>
+        <td>
+          <span class="en">Live 64-trial interactive study + 2 color screens hosted on GitHub Pages; 5 full datasets archived (320 rows) and cross-task results charted.</span>
+          <span class="zh">64 题+2 色觉筛查的完整交互实验已在 GitHub Pages 稳定运行，已归档分析 5 位真实参与者（320 条试次）全部数据。</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Formal Upgrades (Before N = 60)</strong><br><code>notes/PROJECT_1_FULL_PAPER_PLAN.md</code></td>
+        <td><span class="badge b-next">Planned / 待实施</span></td>
+        <td>
+          <span class="en">Add ~25s Virtual Chinrest (visual angle <code>px_per_deg</code>), symmetrical <code>baseline_pdf_single</code> (4 trials), 4–5 audited Stimulus Bank PNG sets, 4-palette gradient + held-out non-red-orange hue (<code>P4</code>), and <code>brms</code> Student-t pipeline (<code>src/analyze_pilot_brms.R</code>).</span>
+          <span class="zh">按长论文标准升级：接入约 25 秒虚拟下巴托视角校准、补齐 4 题单色曲线基线 <code>baseline_pdf_single</code>、预生成 4–5 套固定图库、扩到 4 色盘矩阵含非红橙留出测试色、上线云端入库及 <code>brms</code> 贝叶斯建模。</span>
+        </td>
+      </tr>
+      <tr>
+        <td><strong>Open Decisions for Jan 8</strong><br>Advisor Check / 导师拍板</td>
+        <td><span class="badge b-open">Decision / 待确认</span></td>
+        <td>
+          <span class="en">(1) Adopt cleaner <code>L* = 58</code> palettes? (2) Add a timed <code>2.5s</code> brief-view arm alongside self-paced trials to isolate pre-attentive pull from slow overcorrection? (3) Scope target as VIS Empirical Full Paper vs. Short Paper while keeping secondary to main work.</span>
+          <span class="zh">（1）正式版是否改用更干净对齐的 <code>L* = 58</code> 新色盘；（2）是否增设 <code>2.5s</code> 限时快看条件以干净区分瞬时吸偏与慢速躲避；（3）按导师建议把控精力节奏，定好后续短文/长文投稿步调。</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout">
+    <span class="en"><strong>Quick Review Summary:</strong> All theoretical positioning (<code>Long 2026</code> + <code>Tseng 2023/2024</code> + <code>Color Buddy 2024</code>), objective harmony/fairness metrics, <code>N = 5</code> behavioral evidence, and a confound-free <code>L* = 58</code> candidate pair are now verified and documented cleanly across all 4 linked pages.</span>
+    <span class="zh"><strong>审阅总览：</strong>到目前为止，文献界限排查（<code>Long 2026</code> + <code>Tseng 2023/2024</code> + <code>Color Buddy 2024</code>）、新增客观指标与主流色盘体检、<code>N = 5</code> 真实行为数据、以及排除了混淆变量的新版 <code>L* = 58</code> 对照色盘均已全部完成并互链上线，方便随时审阅。</span>
+  </div>
+</div>
+
+<script>
+function setMode(mode, btn) {
+  document.body.className = "mode-" + mode;
+  document.querySelectorAll(".lang-btn").forEach((b) => b.classList.remove("active"));
+  if (btn) btn.classList.add("active");
+}
+</script>
+</body>
+</html>
